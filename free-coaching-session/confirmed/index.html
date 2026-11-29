@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>
+    // ── Coaching session settings ── edit these
+    const SESSION = {
+      zoomLink: "https://us06web.zoom.us/j/89156086216?pwd=bmRZ2JTCMOS7kjvD4YbQgv0vZZ3bIP.1",
+      googleCalendarLink: "https://calendar.app.google/JLLMiwtbx3hWxTndA", // Eric's Google Calendar event (has the Zoom link)
+      start: "2026-12-03T22:00:00Z",      // Fri 4 Dec 2026, 9:00am Sydney (AEDT, UTC+11)
+      durationMinutes: 90,
+    };
+  </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>You're In | Free Live Coaching Session | Eric Deng Ultimate</title>
+  <!-- After-registration page: keep it out of search results -->
+  <meta name="robots" content="noindex, nofollow" />
+  <!-- Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-PK7BFTYPJZ"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-PK7BFTYPJZ');
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Montserrat', 'ui-sans-serif', 'system-ui', 'sans-serif'] },
+          colors: { brand: '#0A5CFF', 'brand-dark': '#0848CC', 'brand-light': '#EAF1FF' },
+        },
+      },
+    }
+  </script>
+  <style>
+    /* Anything marked hidden stays hidden, even if it also has a display class (e.g. the pop-up's "flex") */
+    [hidden] { display: none !important; }
+    /* Same layout as the workshop's spot-confirmed page, in the apply page's blue */
+    .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1); }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body class="bg-white text-gray-900 font-sans antialiased">
+
+  <!-- ─── TOP BAR ─── -->
+  <div class="reveal sticky top-0 z-50 bg-[#232321]" style="transition-delay:0.02s">
+    <a href="#next" class="flex items-center justify-center py-4 px-4 text-xs sm:text-sm font-bold uppercase tracking-widest text-white text-center">Your spot is saved - see what to do now below</a>
+  </div>
+
+  <!-- ─── HERO ─── blue panel -->
+  <section class="bg-brand py-14 px-6 text-center">
+    <div class="max-w-4xl mx-auto">
+      <div class="reveal w-14 h-14 bg-white rounded-full flex items-center justify-center mx-auto mb-5 shadow-sm" style="transition-delay:0.06s">
+        <svg class="w-7 h-7 text-brand" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+      </div>
+      <h1 class="reveal text-4xl md:text-5xl font-extrabold text-white leading-tight tracking-tight mb-4" style="transition-delay:0.12s">You're in!</h1>
+      <p id="hero-sub" class="reveal text-lg md:text-xl text-white leading-relaxed max-w-2xl mx-auto" style="transition-delay:0.16s">
+        See you at the live coaching session.
+      </p>
+    </div>
+  </section>
+
+  <!-- ─── WHAT TO DO NOW ─── -->
+  <section id="next" class="pt-12 pb-16 px-6" style="scroll-margin-top:64px">
+    <div class="max-w-3xl mx-auto">
+      <h2 class="reveal text-3xl md:text-[2.5rem] font-semibold text-gray-900 leading-[1.1] tracking-tight mb-10">What to do now</h2>
+
+      <ol class="reveal space-y-10">
+        <li class="grid grid-cols-[2.75rem_1fr] gap-x-4 md:gap-x-5">
+          <div class="w-11 h-11 rounded-full bg-brand text-white text-lg font-bold flex items-center justify-center">1</div>
+          <div class="pt-1.5">
+            <p class="text-lg md:text-xl font-semibold text-gray-900">Add it to your calendar</p>
+            <p class="mt-1.5 text-base md:text-lg text-gray-600 leading-relaxed">The invite has the Zoom link in it, so it's all in one place.</p>
+            <a id="gcal-btn" href="#" target="_blank" rel="noopener"
+               class="mt-4 inline-flex items-center justify-center gap-2 w-full sm:w-auto bg-brand text-white font-bold px-8 py-4 rounded-xl border-2 border-brand hover:bg-white hover:text-brand transition-colors text-lg shadow-sm">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              Add to Google Calendar
+            </a>
+            <p class="mt-3 text-sm text-gray-500">Using Apple or Outlook? <button id="ics-btn" type="button" class="font-semibold text-brand underline underline-offset-4 hover:text-brand-dark">Download the invite</button></p>
+          </div>
+        </li>
+        <li class="grid grid-cols-[2.75rem_1fr] gap-x-4 md:gap-x-5">
+          <div class="w-11 h-11 rounded-full bg-brand text-white text-lg font-bold flex items-center justify-center">2</div>
+          <div class="pt-1.5 min-w-0">
+            <p class="text-lg md:text-xl font-semibold text-gray-900">Save the Zoom link</p>
+            <p class="mt-1.5 text-base md:text-lg text-gray-600 leading-relaxed">This is the link you'll use to join on the day.</p>
+            <div id="zoom-box" class="mt-4 flex flex-col sm:flex-row gap-3">
+              <input id="zoom-link" type="text" readonly value="Zoom link coming soon" class="min-w-0 flex-1 border-2 border-gray-200 rounded-xl px-5 py-4 text-base font-medium text-gray-500 bg-gray-50 focus:outline-none" />
+              <button id="zoom-copy" type="button" class="hidden flex-shrink-0 bg-brand text-white font-bold px-8 py-4 rounded-xl hover:bg-brand-dark transition-colors text-lg shadow-sm">Copy link</button>
+            </div>
+          </div>
+        </li>
+        <li class="grid grid-cols-[2.75rem_1fr] gap-x-4 md:gap-x-5">
+          <div class="w-11 h-11 rounded-full bg-brand text-white text-lg font-bold flex items-center justify-center">3</div>
+          <div class="pt-1.5">
+            <p class="text-lg md:text-xl font-semibold text-gray-900">Set a reminder so you don't forget</p>
+            <p class="mt-1.5 text-base md:text-lg text-gray-600 leading-relaxed">We won't be sending reminder emails for this session, so set an alarm or a calendar alert for the day.</p>
+          </div>
+        </li>
+      </ol>
+
+      <!-- Sign-off + P.S. (same left-bar style as the workshop's spot-confirmed page) -->
+      <div class="reveal mt-14 border-l-4 border-gray-600 pl-5 md:pl-7 space-y-3 text-lg md:text-xl text-gray-800 leading-relaxed">
+        <p>Any questions, DM me on Instagram @itsericdee.</p>
+        <p>See you there,</p>
+        <p class="font-bold">-Eric</p>
+        <p class="pt-6"><b>P.S.</b> If you're curious about our 2027 program, applications went live last Friday.</p>
+        <p>We have <s>8</s> 6 spots left.</p>
+        <p>If you'd like to apply before more spots get taken, you can do that <a href="https://eric-deng-ultimate.com/program-application/" target="_blank" rel="noopener" onclick="gtag('event', 'coaching_session_growth_squad_click', { event_category: 'coaching_session' })" class="text-brand font-semibold underline underline-offset-4 hover:text-brand-dark">here</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── FOOTER ─── -->
+  <footer class="py-8 px-6 border-t border-gray-100">
+    <div class="max-w-5xl mx-auto flex items-center justify-center">
+      <p class="text-xs text-gray-400">© 2026 Eric Deng Ultimate. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+    // Personalise with the first name passed from the form (?name=...)
+    const name = new URLSearchParams(location.search).get('name');
+    if (name) {
+      const sub = document.getElementById('hero-sub');
+      sub.textContent = 'See you at the live coaching session, ' + name.slice(0, 40) + '.';
+    }
+
+    const start = new Date(SESSION.start);
+    const end = new Date(start.getTime() + SESSION.durationMinutes * 60000);
+
+    // Zoom link + copy button (only once the link is set)
+    if (SESSION.zoomLink) {
+      const input = document.getElementById('zoom-link');
+      const copyBtn = document.getElementById('zoom-copy');
+      input.value = SESSION.zoomLink;
+      input.classList.remove('text-gray-500'); input.classList.add('text-gray-800');
+      input.addEventListener('focus', () => input.select());
+      copyBtn.classList.remove('hidden');
+      copyBtn.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(SESSION.zoomLink); }
+        catch (_) { input.focus(); input.select(); document.execCommand('copy'); }
+        copyBtn.textContent = 'Copied!';
+        setTimeout(() => copyBtn.textContent = 'Copy link', 2000);
+        gtag('event', 'coaching_session_zoom_copy', { event_category: 'coaching_session' });
+      });
+    }
+
+    // Calendar invites (Zoom link in the location and description)
+    const TITLE = 'Free Live Coaching Session - Eric Deng Ultimate';
+    const DETAILS = 'Live on Zoom (90 minutes).\n' + (SESSION.zoomLink ? 'Join: ' + SESSION.zoomLink : 'Zoom link: https://eric-deng-ultimate.com/free-coaching-session/confirmed/')
+      + '\n\n1. Learn our system\n2. Ask about the program\n3. Open floor Q&A\n\nThere will not be a recording.';
+    const LOCATION = SESSION.zoomLink || 'Zoom';
+    const fmt = d => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+    const gcal = document.getElementById('gcal-btn');
+    gcal.href = SESSION.googleCalendarLink || 'https://calendar.google.com/calendar/render?action=TEMPLATE'
+      + '&text=' + encodeURIComponent(TITLE)
+      + '&dates=' + fmt(start) + '/' + fmt(end)
+      + '&details=' + encodeURIComponent(DETAILS)
+      + '&location=' + encodeURIComponent(LOCATION);
+    gcal.addEventListener('click', () => gtag('event', 'coaching_session_add_calendar', { event_category: 'coaching_session', method: 'google' }));
+    document.getElementById('ics-btn').addEventListener('click', () => {
+      const esc = s => s.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;');
+      const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Eric Deng Ultimate//Coaching Session//EN', 'BEGIN:VEVENT',
+        'UID:free-coaching-session-20261204@eric-deng-ultimate.com', 'DTSTAMP:' + fmt(new Date()),
+        'DTSTART:' + fmt(start), 'DTEND:' + fmt(end), 'SUMMARY:' + esc(TITLE), 'DESCRIPTION:' + esc(DETAILS),
+        'LOCATION:' + esc(LOCATION), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+      a.download = 'free-coaching-session.ics';
+      document.body.appendChild(a); a.click(); a.remove();
+      gtag('event', 'coaching_session_add_calendar', { event_category: 'coaching_session', method: 'ics' });
+    });
+
+    // Scroll reveal
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('visible'); observer.unobserve(entry.target); } });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>

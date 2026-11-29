@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Live Coaching Session | Eric Deng Ultimate</title>
+  <meta name="description" content="A free live coaching session on Zoom to get help with your ultimate game: learn our training system and get your questions answered." />
+  <!-- Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-PK7BFTYPJZ"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-PK7BFTYPJZ');
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Montserrat', 'ui-sans-serif', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: '#0A5CFF',
+            'brand-dark': '#0848CC',
+            'brand-light': '#EAF1FF',
+          },
+        },
+      },
+    }
+  </script>
+  <style>
+    /* Anything marked hidden stays hidden, even if it also has a display class (e.g. the pop-up's "flex") */
+    [hidden] { display: none !important; }
+    /* Same layout as the Level Up by Christmas workshop page (archive/workshops/), in the apply page's blue. */
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    .reveal-scale {
+      opacity: 0;
+      transform: scale(0.96) translateY(16px);
+      transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal-scale.visible { opacity: 1; transform: scale(1) translateY(0); }
+
+    .lite-input { outline: none; transition: border-color 0.2s ease, box-shadow 0.2s ease; }
+    .lite-input:focus { border-color: #0A5CFF; box-shadow: 0 0 0 3px rgba(10,92,255,0.15); }
+    select.lite-input:invalid { color: #9CA3AF; }
+    select.lite-input option { color: #1F2937; }
+
+    /* Form steps: simple fade when switching (Next / Back) */
+    @keyframes step-fade { from { opacity: 0; } to { opacity: 1; } }
+    .step-in, .step-back { animation: step-fade 0.4s ease both; }
+    @media (prefers-reduced-motion: reduce) { .step-in, .step-back { animation: none; } }
+
+    /* Land on the form with room for the sticky top bar above it */
+    #register { scroll-margin-top: 72px; }
+  </style>
+</head>
+<body class="bg-white text-gray-900 font-sans antialiased">
+
+  <!-- ─── TOP BAR: countdown to the start (sticky). Starts: Fri 4 Dec 2026, 9:00am Sydney = 3 Dec 22:00 UTC ─── -->
+  <div class="reveal sticky top-0 z-50 bg-[#232321]" style="transition-delay:0.02s">
+    <a href="#register" id="countdown" data-target="2026-12-03T22:00:00Z" aria-label="Time until the free coaching session starts"
+       class="flex flex-col sm:flex-row items-center justify-center gap-x-6 gap-y-2 py-3 px-4">
+      <span class="text-xs sm:text-sm font-bold uppercase tracking-widest text-white/80">Session starts in</span>
+      <span class="flex items-start gap-2 sm:gap-3">
+        <span class="text-center leading-none"><span data-cd="days" class="block text-xl sm:text-2xl font-extrabold text-white tabular-nums">00</span><span class="block mt-1 text-[10px] font-bold uppercase tracking-wider text-white/60">Days</span></span><span class="text-xl sm:text-2xl font-normal text-white/25 leading-none">:</span><span class="text-center leading-none"><span data-cd="hrs" class="block text-xl sm:text-2xl font-extrabold text-white tabular-nums">00</span><span class="block mt-1 text-[10px] font-bold uppercase tracking-wider text-white/60">Hrs</span></span><span class="text-xl sm:text-2xl font-normal text-white/25 leading-none">:</span><span class="text-center leading-none"><span data-cd="mins" class="block text-xl sm:text-2xl font-extrabold text-white tabular-nums">00</span><span class="block mt-1 text-[10px] font-bold uppercase tracking-wider text-white/60">Mins</span></span><span class="text-xl sm:text-2xl font-normal text-white/25 leading-none">:</span><span class="text-center leading-none"><span data-cd="secs" class="block text-xl sm:text-2xl font-extrabold text-white tabular-nums">00</span><span class="block mt-1 text-[10px] font-bold uppercase tracking-wider text-white/60">Secs</span></span>
+      </span>
+    </a>
+  </div>
+
+  <!-- ─── HERO ─── blue/white split: the photo straddles the boundary (syncHeroSplit sets the real offsets) -->
+  <section class="relative text-center">
+    <div id="hero-dark-panel" class="bg-brand pt-8 px-6" style="padding-bottom:400px;">
+      <div class="max-w-4xl mx-auto">
+        <h1 class="reveal text-4xl md:text-5xl font-extrabold text-white leading-tight tracking-tight mb-4" style="transition-delay:0.12s">
+          Busy ultimate players aged 24-35:
+        </h1>
+        <p class="reveal text-xl md:text-2xl text-white max-w-3xl mx-auto mb-8 leading-relaxed" style="transition-delay:0.16s">
+          Get my help with your ultimate game in a free live coaching session on Zoom.
+        </p>
+      </div>
+    </div>
+
+    <div id="hero-image-wrap" class="reveal-scale relative z-10 mx-auto px-6" style="transition-delay:0.22s; max-width: 48rem; margin-top: -400px;">
+      <div class="rounded-lg overflow-hidden shadow-xl">
+        <!-- 1084x666 photo shown 10% shorter (55.3% instead of its real 61.44%); object-cover trims top and bottom evenly -->
+        <a href="#register" id="hero-image" class="relative block w-full" style="padding-top: 55.3%;" aria-label="Save your free spot">
+          <img src="hero.jpg" alt="Eric coaching a group of ultimate players" class="absolute inset-0 w-full h-full object-cover" />
+        </a>
+      </div>
+    </div>
+
+    <div id="hero-white-panel" class="pt-6 px-6" style="margin-top: -44px;"></div>
+  </section>
+
+  <!-- ─── INTRO ─── -->
+  <section class="pt-14 pb-14 px-6">
+    <div class="max-w-3xl mx-auto">
+      <h2 class="reveal isolate text-2xl md:text-3xl font-extrabold text-gray-900 leading-snug mb-10">
+        I'm hosting a <mark class="relative -z-10 bg-yellow-100 text-gray-900 rounded px-0.5">free live coaching session</mark> to help a group of players with their ultimate game.
+      </h2>
+      <div class="reveal isolate space-y-4 text-lg md:text-xl text-gray-900 leading-relaxed">
+        <p>Join us for a <mark class="relative -z-10 bg-yellow-100 text-gray-900 rounded px-0.5">90-minute live session on Zoom</mark>, where we'll teach you the training principles we use with our clients, and answer your questions about your training and your game.</p>
+        <p>Plus, if you're thinking about working with us in 2027, it's the perfect chance to <mark class="relative -z-10 bg-yellow-100 text-gray-900 rounded px-0.5">see if we're a fit</mark>.</p>
+        <p><b>It's free to join.</b></p>
+        <p>So if you'd like to level up your game in 2027, come along. </p>
+      </div>
+      <div class="reveal mt-10">
+        <a href="#register" class="block w-full max-w-sm mx-auto text-center bg-brand text-white font-extrabold px-4 sm:px-8 py-5 rounded-xl border-2 border-brand hover:bg-white hover:text-brand transition-colors shadow-sm whitespace-nowrap text-[clamp(0.9rem,4.6vw,1.25rem)] sm:text-xl">SAVE MY FREE SPOT →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── WHO IT'S FOR ─── (flat grey band, full width; the only grey section) -->
+  <section class="py-14 px-6 bg-gray-50">
+    <div class="max-w-3xl mx-auto">
+      <h2 class="reveal text-2xl md:text-3xl font-extrabold text-gray-900 leading-snug mb-8">This is for you if you're:</h2>
+      <ul class="reveal space-y-5 text-lg md:text-xl text-gray-900 leading-relaxed">
+        <li class="flex gap-3"><svg class="w-6 h-6 text-brand flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg><span>A league or club player who wants to make a bigger impact in 2027</span></li>
+        <li class="flex gap-3"><svg class="w-6 h-6 text-brand flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg><span>Balancing full-time work with training, and want to nail your ultimate-specific training approach</span></li>
+        <li class="flex gap-3"><svg class="w-6 h-6 text-brand flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg><span>Curious about our coaching programs for 2027, and would like to see what it might feel like to work together</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ─── WHAT WE'LL COVER ─── (the 3 parts of the session) -->
+  <section class="py-12 px-6">
+    <div class="max-w-3xl mx-auto">
+      <h2 class="reveal text-3xl md:text-4xl font-extrabold text-gray-900 leading-tight text-center text-balance mb-10">Here's what we'll cover</h2>
+      <ol class="reveal space-y-7">
+        <li class="grid grid-cols-[2.25rem_1fr] gap-x-4">
+          <div class="w-9 h-9 rounded-full bg-brand text-white text-sm font-bold flex items-center justify-center flex-shrink-0">1</div>
+          <div class="contents">
+            <p class="self-center text-lg md:text-xl font-bold text-gray-900">Learn Our System</p>
+            <p class="col-span-2 sm:col-start-2 sm:col-span-1 mt-2 text-base md:text-lg text-gray-700 leading-relaxed">First, we'll show you the training principles we use with our clients, so you know what actually matters for ultimate and how to <b>put it into practice</b>.</p>
+          </div>
+        </li>
+        <li class="grid grid-cols-[2.25rem_1fr] gap-x-4">
+          <div class="w-9 h-9 rounded-full bg-brand text-white text-sm font-bold flex items-center justify-center flex-shrink-0">2</div>
+          <div class="contents">
+            <p class="self-center text-lg md:text-xl font-bold text-gray-900">Ask About Our Program</p>
+            <p class="col-span-2 sm:col-start-2 sm:col-span-1 mt-2 text-base md:text-lg text-gray-700 leading-relaxed">If you're thinking about getting our help with your game in 2027, this is the perfect chance to ask questions. If you'd like to join us, you can apply.</p>
+          </div>
+        </li>
+        <li class="grid grid-cols-[2.25rem_1fr] gap-x-4">
+          <div class="w-9 h-9 rounded-full bg-brand text-white text-sm font-bold flex items-center justify-center flex-shrink-0">3</div>
+          <div class="contents">
+            <p class="self-center text-lg md:text-xl font-bold text-gray-900">Open Floor Q&amp;A</p>
+            <p class="col-span-2 sm:col-start-2 sm:col-span-1 mt-2 text-base md:text-lg text-gray-700 leading-relaxed">Lastly, the floor is yours. Bring your questions about your training or your game, and we'll <b>answer them live</b>.</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ─── REGISTER ─── (heading on the torn black paper, one card with the form) -->
+  <section id="register" class="pt-12 pb-8 px-6 border-t border-gray-100">
+    <div class="max-w-4xl mx-auto">
+      <div class="reveal relative text-center mb-12 max-w-3xl mx-auto">
+        <img src="../apply/black%20paper%20background%20removed.png" alt="" class="absolute inset-0 w-full h-full object-fill pointer-events-none select-none" />
+        <h2 class="relative text-3xl md:text-4xl font-extrabold text-white leading-tight py-7 px-6">Save your free spot</h2>
+      </div>
+
+      <div class="reveal max-w-xl mx-auto bg-white rounded-3xl shadow-lg border-2 border-brand p-6 md:p-8">
+        <h3 class="text-2xl md:text-3xl font-extrabold text-gray-900 mb-3">Live Coaching Session (Zoom)</h3>
+        <!-- Price and features: step 1 only -->
+        <div id="card-intro">
+          <p class="text-gray-900 leading-none mb-6"><span class="text-5xl font-extrabold">$0</span></p>
+          <ul id="card-features" class="space-y-3 text-base text-gray-900 mb-7">
+            <li class="flex items-center gap-3"><span class="text-xl leading-none flex-shrink-0" aria-hidden="true">✅</span><span>Free ticket to the live session</span></li>
+            <li class="flex items-center gap-3"><span class="text-xl leading-none flex-shrink-0" aria-hidden="true">✅</span><span>The training principles we use with our clients</span></li>
+            <li class="flex items-center gap-3"><span class="text-xl leading-none flex-shrink-0" aria-hidden="true">✅</span><span>Open floor Q&amp;A for all your questions</span></li>
+          </ul>
+        </div>
+        
+
+        <form id="register-form" novalidate>
+          <!-- Step 1: name + email -->
+          <div id="step-1" class="space-y-3">
+            <p class="text-base text-gray-500 leading-relaxed">Let us know where we can reach you:</p>
+            <input type="text" name="firstName" required autocomplete="given-name" placeholder="First name *"
+                   class="lite-input w-full border-2 border-gray-200 rounded-xl px-5 py-4 text-lg font-medium text-gray-800 placeholder-gray-400 bg-gray-50" />
+            <input type="email" name="email" required autocomplete="email" placeholder="Email address *"
+                   class="lite-input w-full border-2 border-gray-200 rounded-xl px-5 py-4 text-lg font-medium text-gray-800 placeholder-gray-400 bg-gray-50" />
+            <p id="step1-error" class="text-sm font-semibold text-red-600" hidden>Please add your first name and a valid email address.</p>
+            <div class="pt-3">
+              <button type="button" id="next-btn" class="w-full bg-brand text-white font-bold py-4 rounded-xl hover:bg-brand-dark transition-colors text-lg shadow-sm">NEXT →</button>
+            </div>
+          </div>
+
+          <!-- Step 2: 3 quick questions, then save the spot -->
+          <div id="step-2" class="space-y-3" hidden>
+            <p class="text-base text-gray-500 leading-relaxed">Thanks<span id="step2-name"></span>! Answer 3 quick questions so we can make sure you're a fit for this session.</p>
+            <div class="pt-3 space-y-6">
+              <div>
+                <label for="fit" class="block text-base font-bold text-gray-900 mb-2">Are you a busy ultimate player aged 24-35? *</label>
+                <div class="relative">
+                  <select id="fit" name="busyAged" required class="lite-input w-full appearance-none border-2 border-gray-200 rounded-xl px-5 py-4 pr-12 text-lg font-medium text-gray-800 bg-gray-50">
+                    <option value="" disabled selected>Choose one</option>
+                    <option>Yes</option>
+                    <option>No</option>
+                  </select>
+                  <svg class="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                </div>
+              </div>
+
+              <div>
+                <label for="where" class="block text-base font-bold text-gray-900 mb-2">Where do you mainly play ultimate? *</label>
+                <div class="relative">
+                  <select id="where" name="wherePlay" required class="lite-input w-full appearance-none border-2 border-gray-200 rounded-xl px-5 py-4 pr-12 text-lg font-medium text-gray-800 bg-gray-50">
+                    <option value="" disabled selected>Choose one</option>
+                    <option>Pick-up</option>
+                    <option>League</option>
+                    <option>Club trainings / tournaments</option>
+                    <option>Other</option>
+                  </select>
+                  <svg class="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                </div>
+              </div>
+
+              <div>
+                <label for="situation" class="block text-base font-bold text-gray-900 mb-2">Which option below best describes your current scenario outside of ultimate? *</label>
+                <div class="relative">
+                  <select id="situation" name="situation" required class="lite-input w-full appearance-none border-2 border-gray-200 rounded-xl px-5 py-4 pr-12 text-lg font-medium text-gray-800 bg-gray-50">
+                    <option value="" disabled selected>Choose one</option>
+                    <option>Primarily working</option>
+                    <option>Primarily studying</option>
+                  </select>
+                  <svg class="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                </div>
+              </div>
+            </div>
+            <p id="form-error" class="text-sm font-semibold text-red-600" hidden>Please fill in every field marked *.</p>
+            <p id="send-error" class="text-sm font-semibold text-red-600" hidden>Something went wrong saving your spot. Please check your connection and try again.</p>
+
+            <div class="pt-3">
+              <button type="submit" class="w-full bg-brand text-white font-bold py-4 rounded-xl hover:bg-brand-dark transition-colors text-lg shadow-sm">SAVE MY FREE SPOT</button>
+            </div>
+            <p class="text-xs leading-snug text-gray-500 text-center">By registering, you agree to receive emails from us about the session, our programs and other training content. You can unsubscribe anytime.</p>
+          </div>
+        </form>
+      </div>
+
+      <div class="reveal max-w-3xl mx-auto mt-12 space-y-4 text-lg md:text-xl text-gray-900 leading-relaxed">
+        <p class="font-bold">We'd like to keep the session focused.</p>
+        <p>If you're looking for a quick fix or aren't willing to put in a bit of effort - this <b>isn't</b> for you.</p>
+        <p>But if you want a clear system to follow, have questions about your training, and you're thinking about how to make 2027 your best season yet - then we'd love to see you there.</p>
+        <p class="font-bold pt-4">It's live only.</p>
+        <p>There won't be a recording, so if you'd like to join us, save your spot and pop it in your calendar.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── SIGN-OFF ─── (top padding comes from the section above) -->
+  <section class="pt-2 pb-14 px-6">
+    <div class="reveal max-w-3xl mx-auto space-y-4 text-lg md:text-xl text-gray-900 leading-relaxed">
+      <p>As soon as you register, you'll get your Zoom link and an invite to add to your calendar.</p>
+      <p>Talk soon,</p>
+      <p class="font-semibold"><i>-Eric</i></p>
+    </div>
+
+    <!-- Date + start times, in time order (same moment: 3 Dec 2026, 22:00 UTC) -->
+    <div class="reveal max-w-3xl mx-auto mt-12 rounded-2xl bg-[#232321] px-5 py-7 text-center">
+      <div class="flex flex-wrap justify-center gap-x-4 gap-y-6">
+        <div class="w-[calc(50%-0.5rem)] sm:w-[calc(33.333%-0.667rem)] lg:w-[calc(20%-0.8rem)]"><p class="text-base md:text-lg font-bold text-white">Los Angeles</p><p class="text-sm md:text-base text-white/70">2PM</p><p class="text-sm md:text-base text-white/70">Thu 3 Dec</p></div>
+        <div class="w-[calc(50%-0.5rem)] sm:w-[calc(33.333%-0.667rem)] lg:w-[calc(20%-0.8rem)]"><p class="text-base md:text-lg font-bold text-white">New York</p><p class="text-sm md:text-base text-white/70">5PM</p><p class="text-sm md:text-base text-white/70">Thu 3 Dec</p></div>
+        <div class="w-[calc(50%-0.5rem)] sm:w-[calc(33.333%-0.667rem)] lg:w-[calc(20%-0.8rem)]"><p class="text-base md:text-lg font-bold text-white">London</p><p class="text-sm md:text-base text-white/70">10PM</p><p class="text-sm md:text-base text-white/70">Thu 3 Dec</p></div>
+        <div class="w-[calc(50%-0.5rem)] sm:w-[calc(33.333%-0.667rem)] lg:w-[calc(20%-0.8rem)]"><p class="text-base md:text-lg font-bold text-white">Singapore</p><p class="text-sm md:text-base text-white/70">6AM</p><p class="text-sm md:text-base text-white/70">Fri 4 Dec</p></div>
+        <div class="w-[calc(50%-0.5rem)] sm:w-[calc(33.333%-0.667rem)] lg:w-[calc(20%-0.8rem)]"><p class="text-base md:text-lg font-bold text-white">Sydney</p><p class="text-sm md:text-base text-white/70">9AM</p><p class="text-sm md:text-base text-white/70">Fri 4 Dec</p></div>
+      </div>
+    </div>
+    <p id="local-time" class="reveal mt-4 text-center text-sm md:text-base text-gray-500">There will not be a recording.</p>
+  </section>
+
+  <!-- ─── FOOTER ─── -->
+  <footer class="py-8 px-6 border-t border-gray-100">
+    <div class="max-w-5xl mx-auto flex items-center justify-center">
+      <p class="text-xs text-gray-400">© 2026 Eric Deng Ultimate. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- ─── NOT-A-FIT POP-UP ─── shown when someone answers "No" to the age/busy question -->
+  <div id="nofit-modal" class="fixed inset-0 z-[60] flex items-center justify-center p-6 bg-black/50" hidden role="dialog" aria-modal="true" aria-labelledby="nofit-text">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl p-7 text-center">
+      <p id="nofit-text" class="text-lg md:text-xl font-semibold text-gray-900 leading-snug">This session might not be the most helpful for you right now.</p>
+      <p class="mt-3 text-base text-gray-500 leading-relaxed">We hope to help in the future when it makes more sense!</p>
+      <button type="button" id="nofit-close" class="mt-6 w-full bg-brand text-white font-bold py-3.5 rounded-xl hover:bg-brand-dark transition-colors text-base">Close</button>
+    </div>
+  </div>
+
+  <script>
+    const START = Date.parse('2026-12-03T22:00:00Z'); // Fri 4 Dec 2026, 9:00am Sydney (AEDT)
+
+    // ── Hero blue/white split (same approach as the apply page) ──
+    function syncHeroSplit() {
+      const img = document.getElementById('hero-image');
+      const darkPanel = document.getElementById('hero-dark-panel');
+      const imageWrap = document.getElementById('hero-image-wrap');
+      const whitePanel = document.getElementById('hero-white-panel');
+      if (!img || !darkPanel || !imageWrap || !whitePanel) return;
+      const h = img.getBoundingClientRect().height;
+      if (!h) return;
+      darkPanel.style.paddingBottom = (h * 0.9) + 'px';
+      imageWrap.style.marginTop = '-' + (h * 0.9) + 'px';
+      whitePanel.style.marginTop = '-' + (h * 0.1) + 'px';
+    }
+    syncHeroSplit();
+    let resizeFrame = null;
+    window.addEventListener('resize', () => {
+      if (resizeFrame) cancelAnimationFrame(resizeFrame);
+      resizeFrame = requestAnimationFrame(syncHeroSplit);
+    });
+
+    // ── Scroll reveal ──
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) { entry.target.classList.add('visible'); observer.unobserve(entry.target); }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal, .reveal-scale').forEach(el => observer.observe(el));
+
+    // ── Countdown: counts to data-target, then holds at 00 (never negative) ──
+    (function () {
+      const box = document.getElementById('countdown');
+      const target = Date.parse(box.dataset.target);
+      const el = k => box.querySelector('[data-cd="' + k + '"]');
+      const pad = n => String(n).padStart(2, '0');
+      function tick() {
+        let s = Math.max(0, Math.floor((target - Date.now()) / 1000));
+        el('days').textContent = pad(Math.floor(s / 86400)); s %= 86400;
+        el('hrs').textContent = pad(Math.floor(s / 3600)); s %= 3600;
+        el('mins').textContent = pad(Math.floor(s / 60));
+        el('secs').textContent = pad(s % 60);
+      }
+      tick();
+      setInterval(tick, 1000);
+    })();
+
+
+    // ── Register: check every field, save to the Google Sheet, then go to the confirmation page ──
+    // Same Google Apps Script web app as the other pages (google-apps-script.gs, type 'coaching_session_registration');
+    // it writes an "Coaching Session Registrations" row, emails Eric and adds the person to MailerLite.
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzGiqtpyzwuGiSK6-sMj90KntvIhB-bPlCvk90JY0OSURcykjVaqBptHOul_pYzkz_T/exec';
+
+    const form = document.getElementById('register-form');
+    // ── Age/busy gate: "No" = not a fit for this session ──
+    const nofit = document.getElementById('nofit-modal');
+    function showNoFit() {
+      nofit.hidden = false;
+      document.getElementById('nofit-close').focus();
+      gtag('event', 'coaching_session_not_fit', { event_category: 'coaching_session' });
+    }
+    function hideNoFit() { nofit.hidden = true; }
+    document.getElementById('nofit-close').addEventListener('click', hideNoFit);
+    nofit.addEventListener('click', e => { if (e.target === nofit) hideNoFit(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !nofit.hidden) hideNoFit(); });
+    form.busyAged.addEventListener('change', () => { if (form.busyAged.value === 'No') showNoFit(); });
+    const step1 = document.getElementById('step-1');
+    const step2 = document.getElementById('step-2');
+    function showStep(el, anim) {
+      el.classList.remove('step-in', 'step-back');
+      el.hidden = false;
+      void el.offsetWidth; // restart the animation
+      el.classList.add(anim);
+    }
+    function goToStep2() {
+      const first = form.firstName, email = form.email;
+      first.value = first.value.trim(); email.value = email.value.trim();
+      const ok = first.value && email.checkValidity() && email.value;
+      document.getElementById('step1-error').hidden = !!ok;
+      if (!ok) { (first.value ? email : first).reportValidity(); return; }
+      document.getElementById('step2-name').textContent = ', ' + first.value.slice(0, 40);
+      step1.hidden = true; document.getElementById('card-intro').hidden = true; showStep(step2, 'step-in');
+      if (!history.state || history.state.step !== 2) history.pushState({ step: 2 }, '');
+      form.busyAged.focus({ preventScroll: true });
+      gtag('event', 'coaching_session_step_2', { event_category: 'coaching_session' });
+    }
+    document.getElementById('next-btn').addEventListener('click', goToStep2);
+    function backToStep1() {
+      if (step2.hidden) return;
+      step2.hidden = true; document.getElementById('card-intro').hidden = false; showStep(step1, 'step-back');
+    }
+    // The browser's Back button takes them from the questions back to name + email (not off the page)
+    window.addEventListener('popstate', () => backToStep1());
+    if (history.state && history.state.step === 2) history.replaceState(null, ''); // fresh load always starts on step 1
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      if (step2.hidden) { goToStep2(); return; } // Enter pressed on step 1
+      const formError = document.getElementById('form-error');
+      const sendError = document.getElementById('send-error');
+      sendError.hidden = true;
+      const data = Object.fromEntries(new FormData(form).entries());
+      Object.keys(data).forEach(k => data[k] = String(data[k]).trim());
+      if (data.busyAged === 'No') { showNoFit(); return; } // not a fit: don't save the spot
+      const ok = form.checkValidity() && data.firstName && data.email && data.busyAged && data.wherePlay && data.situation;
+      formError.hidden = !!ok;
+      if (!ok) { form.reportValidity(); return; }
+
+      const btn = form.querySelector('button[type="submit"]');
+      btn.disabled = true; btn.textContent = 'Saving your spot…';
+      try {
+        await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          body: new URLSearchParams({
+            type: 'coaching_session_registration',
+            timestamp: new Date().toISOString(),
+            source: 'eric-deng-ultimate.com/free-coaching-session',
+            ...data,
+          }),
+        });
+        gtag('event', 'coaching_session_register', { event_category: 'coaching_session' });
+        window.location.href = 'confirmed/?name=' + encodeURIComponent(data.firstName);
+      } catch (_) {
+        btn.disabled = false; btn.textContent = 'SAVE MY FREE SPOT';
+        sendError.hidden = false;
+      }
+    });
+  </script>
+</body>
+</html>
