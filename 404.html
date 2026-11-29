@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Page not found | Eric Deng Ultimate</title>
+  <meta name="robots" content="noindex" />
+  <script>
+    // GitHub Pages shows this page for any address that doesn't exist.
+    // Retired pages are listed here and sent to their new home (path without trailing slash → destination).
+    var MOVED = {
+      '/level-up-by-christmas-workshop': '/',   // archived 29 Nov 2026 → archive/workshops/
+      '/lock-in-for-2027-workshop': '/',        // archived 29 Nov 2026 → archive/workshops/
+      '/qualification': '/',                    // archived 29 Nov 2026 → archive/funnels/
+      '/skill-assessment-tool': '/'             // archived 29 Nov 2026 → archive/funnels/
+    };
+    var path = location.pathname.replace(/\/index\.html$/, '').replace(/\/+$/, '').toLowerCase();
+    if (MOVED[path]) location.replace(MOVED[path] + location.search + location.hash);
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap" rel="stylesheet" />
+  <style>
+    body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px;
+           background: #fff; color: #111827; font-family: Montserrat, system-ui, sans-serif; text-align: center; }
+    h1 { font-size: 2rem; font-weight: 800; color: #0A5CFF; margin: 0 0 12px; }
+    p { color: #4B5563; margin: 0 0 28px; line-height: 1.6; }
+    a { display: inline-block; background: #0A5CFF; color: #fff; font-weight: 700; text-decoration: none; padding: 14px 32px; border-radius: 8px; }
+    a:hover { background: #0848CC; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Page not found</h1>
+    <p>This page doesn't exist or has moved.</p>
+    <a href="/">Go to the homepage</a>
+  </main>
+</body>
+</html>
