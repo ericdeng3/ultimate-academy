@@ -292,7 +292,7 @@
     </div>
   </footer>
 
-  <!-- ─── NOT-A-FIT POP-UP ─── shown when someone answers "No" to the age/busy question -->
+  <!-- ─── NOT-A-FIT POP-UP ─── shown only on SAVE MY FREE SPOT, with the form complete, when the answers are "No" (age/busy) AND "Primarily studying" -->
   <div id="nofit-modal" class="fixed inset-0 z-[60] flex items-center justify-center p-6 bg-black/50" hidden role="dialog" aria-modal="true" aria-labelledby="nofit-text">
     <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl p-7 text-center">
       <p id="nofit-text" class="text-lg md:text-xl font-semibold text-gray-900 leading-snug">This session might not be the most helpful for you right now.</p>
@@ -367,7 +367,9 @@
     document.getElementById('nofit-close').addEventListener('click', hideNoFit);
     nofit.addEventListener('click', e => { if (e.target === nofit) hideNoFit(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !nofit.hidden) hideNoFit(); });
-    form.busyAged.addEventListener('change', () => { if (form.busyAged.value === 'No') showNoFit(); });
+    // Not a fit only when BOTH: "No" to the age/busy question AND not primarily working
+    const notAFit = () => form.busyAged.value === 'No' && !!form.situation.value && form.situation.value !== 'Primarily working';
+    // (Checked only when they press SAVE MY FREE SPOT with every question answered - see the submit handler)
     const step1 = document.getElementById('step-1');
     const step2 = document.getElementById('step-2');
     function showStep(el, anim) {
@@ -404,10 +406,10 @@
       sendError.hidden = true;
       const data = Object.fromEntries(new FormData(form).entries());
       Object.keys(data).forEach(k => data[k] = String(data[k]).trim());
-      if (data.busyAged === 'No') { showNoFit(); return; } // not a fit: don't save the spot
       const ok = form.checkValidity() && data.firstName && data.email && data.busyAged && data.wherePlay && data.situation;
       formError.hidden = !!ok;
       if (!ok) { form.reportValidity(); return; }
+      if (notAFit()) { showNoFit(); return; } // complete form, but not a fit (wrong age AND not primarily working): don't save the spot
 
       const btn = form.querySelector('button[type="submit"]');
       btn.disabled = true; btn.textContent = 'Saving your spot…';
