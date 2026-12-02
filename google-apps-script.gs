@@ -10,6 +10,8 @@
  *                                            VIP "$9 Deposit" — type: 'lockin_vip_lead')
  *   - program-application/index.html (step 1 Continue — type: 'program_application_lead';
  *                                     application form — type: 'program_application'; both sent as POSTs)
+ *   - giveaway/index.html      (2027 Growth Squad Giveaway entry form — type: 'giveaway_entry'; sent as a POST)
+ *   - free-coaching-session/index.html (Free Live Coaching Session registration — type: 'coaching_session_registration'; sent as a POST)
  *
  * This is a fresh, standalone script — not tied to whatever project used to
  * back the old APPS_SCRIPT_URL. It doesn't read anything from that old
@@ -42,17 +44,16 @@
  * 5. Paste that URL into APPS_SCRIPT_URL in BOTH index.html and
  *    apply/index.html, replacing the old one.
  *
- * Every submission lands in one of six sheet tabs (auto-created on first
+ * Every submission lands in one of these sheet tabs (auto-created on first
  * write, no need to create them manually):
  *   "Premium Application Leads"   — homepage modal, step 1
- *   "Premium Applications"        — homepage modal, step 2 (full submission)
  *   "Qualification Leads"         — apply page, step 1
- *   "Qualification Applications"  — apply page, step 2 (full submission)
  *   "Coaching Fit Leads"          — qualification page, contact step
- *   "Coaching Fit Applications"   — qualification page, full submission
  *   "Lock In Lite Leads"          — Lock In page, "Join $9" (before Stripe checkout)
  *   "Lock In VIP Leads"           — Lock In page, VIP "$9 Deposit" (before Stripe checkout)
- *   "Program Applications"        — program application page (one column per question)
+ *   "Program Applications"        — EVERY full application, from every form (one column per
+ *                                   question; the "Form" column says which form it came from)
+ *   "Giveaway Entries"            — giveaway page entry form
  *
  * ── Updating an existing deployment (keeps the same /exec URL) ─────────────
  * Paste the new code over the old, save, then Deploy > Manage deployments >
@@ -64,7 +65,8 @@
 
 function doGet(e) {
   try {
-    const p = e.parameter;
+    const p = cleanParams_(e.parameter || {});
+    if (tooManyRequests_()) return jsonResponse_({ ok: false, error: 'Busy - please try again in a minute.' });
     switch (p.type) {
       case 'lead':
         return handlePremiumLead_(p);
@@ -86,12 +88,59 @@ function doGet(e) {
         return handleProgramApplicationLead_(p);
       case 'program_application':
         return handleProgramApplication_(p);
+      case 'giveaway_entry':
+        return handleGiveawayEntry_(p);
+      case 'coaching_session_registration':
+        return handleCoachingSessionRegistration_(p);
       default:
-        return jsonResponse_({ ok: false, error: 'Unknown or missing type: ' + p.type });
+        return jsonResponse_({ ok: false, error: 'Unknown or missing type' });
     }
   } catch (err) {
-    return jsonResponse_({ ok: false, error: String(err) });
+    console.error(err && err.stack || String(err));   // full detail goes to Executions log, not to the browser
+    return jsonResponse_({ ok: false, error: 'Something went wrong' });
   }
+}
+
+// ── Input safety ────────────────────────────────────────────────────────
+// The /exec URL is public (it has to be, for the forms to work), so anyone can
+// send it anything. These keep junk or hostile input from doing damage.
+
+const MAX_FIELD_CHARS = 5000;      // any single answer
+const MAX_ANSWERS_CHARS = 100000;  // the whole program-application answers list
+const MAX_ANSWERS = 60;            // questions per application
+const MAX_LABEL_CHARS = 150;       // question label (becomes a column heading)
+const MAX_COLUMNS = 150;           // hard cap on columns in the applications tab
+const MAX_REQUESTS_PER_MINUTE = 60;
+
+// Copies every incoming field as a plain string, cut to a sane length.
+function cleanParams_(raw) {
+  const p = {};
+  Object.keys(raw).forEach(k => {
+    p[k] = String(raw[k] == null ? '' : raw[k]).slice(0, k === 'answers' ? MAX_ANSWERS_CHARS : MAX_FIELD_CHARS);
+  });
+  return p;
+}
+
+// Google Sheets treats text starting with = + - @ as a formula. A submitted
+// "=IMPORTXML(...)" could otherwise run in your sheet and leak data.
+// A leading apostrophe makes Sheets store it as plain text (the ' isn't shown).
+function sheetSafe_(v) {
+  return (typeof v === 'string' && /^[=+\-@\t\r]/.test(v)) ? "'" + v : v;
+}
+
+// Simple flood guard: refuses requests past MAX_REQUESTS_PER_MINUTE across the
+// whole site (real traffic is far below this), so a bot can't flood the sheet,
+// MailerLite or your inbox.
+function tooManyRequests_() {
+  const cache = CacheService.getScriptCache();
+  const key = 'rl_' + Math.floor(Date.now() / 60000);
+  const n = Number(cache.get(key) || 0) + 1;
+  cache.put(key, String(n), 120);
+  return n > MAX_REQUESTS_PER_MINUTE;
+}
+
+function isEmail_(s) {
+  return typeof s === 'string' && s.length <= 254 && /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]{2,}$/.test(s);
 }
 
 // Form POSTs (program-application sends one so long answers fit) arrive with
@@ -115,7 +164,7 @@ function handlePremiumLead_(p) {
 }
 
 function handlePremiumApplication_(p) {
-  appendRow_('Premium Applications',
+  appendApplication_('Premium Applications',
     ['Timestamp', 'Name', 'Email', 'Instagram', 'Experience', 'Level',
      'Biggest Challenge', 'Why Now', 'Teammate Qualities',
      'Investment OK?', 'Ready To Start?', 'Not-Ready Reason', 'Source'],
@@ -167,14 +216,14 @@ function handleQualificationLead_(p) {
 function handleQualificationApplication_(p) {
   const qualified = p.qualified === 'true';
 
-  appendRow_('Qualification Applications',
+  appendApplication_('Qualification Applications',
     ['Timestamp', 'Status', 'Exit Reason', 'First Name', 'Last Name', 'Email', 'Instagram',
      'Q1: Where they mostly play', 'Q1 Other (if specified)',
      'Q2: Can commit to structured training', 'Q3: Prepared to invest financially',
-     'Q4: How soon looking to start', 'Source'],
+     'Q4: How soon looking to start', 'Source', 'Situation outside ultimate'],
     [p.timestamp, qualified ? 'Qualified' : 'Not qualified', p.exitReason || '',
      p.firstName, p.lastName, p.email, p.instagram || '',
-     p.q1, p.q1Other || '', p.q2, p.q3, p.q4, p.source]
+     p.q1, p.q1Other || '', p.q2, p.q3, p.q4, p.source, p.situation || '']
   );
 
   sendNotifyEmail_(
@@ -189,6 +238,7 @@ function handleQualificationApplication_(p) {
       '',
       `Q1 (where they mostly play): ${p.q1 || ''}`,
       p.q1Other ? `Q1 other: ${p.q1Other}` : null,
+      `Situation outside ultimate: ${p.situation || ''}`,
       `Q2 (structured training commitment): ${p.q2 || ''}`,
       `Q3 (prepared to invest financially): ${p.q3 || ''}`,
       `Q4 (how soon looking to start): ${p.q4 || ''}`,
@@ -222,7 +272,7 @@ function handleCoachingFitLead_(p) {
 function handleCoachingFitApplication_(p) {
   const qualified = p.qualified === 'true';
 
-  appendRow_('Coaching Fit Applications',
+  appendApplication_('Coaching Fit Applications',
     ['Timestamp', 'Status', 'Exit Reason', 'First Name', 'Instagram',
      'Where They Mostly Play', 'Struggling With', 'Training Gaps', 'Primary Skill', 'Scenario',
      'Ready To Invest?', 'Timeline', 'Need', 'Source'],
@@ -333,36 +383,30 @@ function handleProgramApplicationLead_(p) {
 // gets its own new column automatically, so editing the questions never
 // needs a change (or redeploy) here.
 function handleProgramApplication_(p) {
-  const answers = JSON.parse(p.answers || '[]');
+  let answers = [];
+  try { answers = JSON.parse(p.answers || '[]'); } catch (_) { answers = []; }
+  if (!Array.isArray(answers)) answers = [];
+  answers = answers
+    .filter(a => Array.isArray(a) && a.length >= 2)
+    .slice(0, MAX_ANSWERS)
+    .map(a => [String(a[0]).trim().slice(0, MAX_LABEL_CHARS), String(a[1] == null ? '' : a[1]).slice(0, MAX_FIELD_CHARS)])
+    .filter(a => a[0]);
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let sheet = ss.getSheetByName('Program Applications');
-  if (!sheet) {
-    sheet = ss.insertSheet('Program Applications');
-    sheet.appendRow(['Timestamp', 'Source']);
-    sheet.setFrozenRows(1);
-  }
-  const header = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
-  answers.forEach(([label]) => {
-    if (header.indexOf(label) === -1) {
-      header.push(label);
-      sheet.getRange(1, header.length).setValue(label);
-    }
-  });
-  const row = header.map(() => '');
-  row[header.indexOf('Timestamp')] = p.timestamp || new Date().toISOString();
-  row[header.indexOf('Source')] = p.source || '';
-  answers.forEach(([label, value]) => { row[header.indexOf(label)] = value; });
-  sheet.appendRow(row);
+  addApplication_('Growth Squad application', p.timestamp, p.source, answers);
 
   const get = label => (answers.find(a => a[0] === label) || [])[1] || '';
   const name = `${get('First Name')} ${get('Last Name')}`.trim();
   const notifyEmail = PropertiesService.getScriptProperties().getProperty('NOTIFY_EMAIL');
   if (notifyEmail) {
-    const options = get('Email') ? { replyTo: get('Email') } : {};   // hit Reply to answer the applicant
-    MailApp.sendEmail(notifyEmail, `New program application: ${name}`,
-      answers.map(([label, value]) => `${label}: ${value}`).join('\n\n') +
-      `\n\nSubmitted: ${p.timestamp || ''}\nSheet: ${ss.getUrl()}`,
-      options);
+    const options = isEmail_(get('Email')) ? { replyTo: get('Email') } : {};   // hit Reply to answer the applicant
+    try {
+      MailApp.sendEmail(notifyEmail, `New program application: ${name}`.slice(0, 200),
+        answers.map(([label, value]) => `${label}: ${value}`).join('\n\n') +
+        `\n\nSubmitted: ${p.timestamp || ''}\nSheet: ${ss.getUrl()}`,
+        options);
+    } catch (err) {
+      console.error('Notify email failed: ' + err);   // e.g. daily email quota used up - the Sheet row is already saved
+    }
   }
 
   // Again on submit, in case the step 1 sync failed or they went back and changed their email.
@@ -371,7 +415,230 @@ function handleProgramApplication_(p) {
   return jsonResponse_({ ok: true });
 }
 
+// ── One tab for every application ───────────────────────────────────────
+//
+// Every application form writes to the "Program Applications" tab. The "Form"
+// column says which form it came from; each question has its own column, and
+// a form only fills the columns it asks about. Where two forms ask the same
+// thing, RENAME points them at the same column.
+
+const APPLICATIONS_TAB = 'Program Applications';
+
+// Old per-form tab name -> { form: label for the Form column, rename: old column heading -> shared heading }
+const APP_FORMS = {
+  'Qualification Applications': {
+    form: 'Apply page',
+    rename: {
+      'Q1: Where they mostly play': 'Where They Play',
+      'Q1 Other (if specified)': 'Where They Play (Other)',
+      'Situation outside ultimate': 'Scenario Outside Ultimate',
+      'Q2: Can commit to structured training': 'Can Commit To Structured Training',
+      'Q3: Prepared to invest financially': 'Prepared To Invest Financially',
+      'Q4: How soon looking to start': 'How Soon To Start'
+    }
+  },
+  'Coaching Fit Applications': {
+    form: 'Fit check / skill assessment',
+    rename: {
+      'Where They Mostly Play': 'Where They Play',
+      'Ready To Invest?': 'Prepared To Invest Financially',
+      'Timeline': 'How Soon To Start'
+    }
+  },
+  'Premium Applications': {
+    form: 'Premium application (old homepage)',
+    rename: {
+      'Name': 'First Name',
+      'Biggest Challenge': 'Holding Them Back',
+      'Why Now': 'Why Us / Why Now',
+      'Teammate Qualities': 'Good Teammate Qualities',
+      'Investment OK?': 'Prepared To Invest Financially'
+    }
+  }
+};
+
+// Used by the older forms' handlers: same header/row they used to write to
+// their own tab, now added to the shared tab instead.
+function appendApplication_(oldTab, header, row) {
+  const cfg = APP_FORMS[oldTab];
+  let timestamp = '', source = '';
+  const answers = [];
+  header.forEach((h, i) => {
+    const v = row[i];
+    if (h === 'Timestamp') timestamp = v;
+    else if (h === 'Source') source = v;
+    else answers.push([cfg.rename[h] || h, v]);
+  });
+  addApplication_(cfg.form, timestamp, source, answers);
+}
+
+// answers: [column heading, value] pairs. New headings get a new column at the end.
+function addApplication_(form, timestamp, source, answers) {
+  const sheet = applicationsSheet_();
+  const header = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+  const extra = [];   // answers that would need a column past MAX_COLUMNS
+  answers.forEach(([label, value]) => {
+    if (header.indexOf(label) === -1 && value !== '' && value != null) {
+      if (header.length >= MAX_COLUMNS) { extra.push(`${label}: ${value}`); return; }
+      header.push(label);
+      sheet.getRange(1, header.length).setValue(sheetSafe_(label));
+    }
+  });
+  if (extra.length && header.indexOf('Extra Answers') === -1 && header.length < MAX_COLUMNS + 1) {
+    header.push('Extra Answers');
+    sheet.getRange(1, header.length).setValue('Extra Answers');
+  }
+  const row = header.map(() => '');
+  row[header.indexOf('Timestamp')] = timestamp || new Date().toISOString();
+  row[header.indexOf('Form')] = form;
+  row[header.indexOf('Source')] = source || '';
+  answers.forEach(([label, value]) => {
+    const i = header.indexOf(label);
+    if (i !== -1 && value != null) row[i] = value;
+  });
+  if (extra.length) row[header.indexOf('Extra Answers')] = extra.join('\n').slice(0, MAX_FIELD_CHARS);
+  sheet.appendRow(row.map(sheetSafe_));
+}
+
+// The shared tab, created if missing, with a "Form" column right after Timestamp.
+function applicationsSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName(APPLICATIONS_TAB);
+  if (!sheet) {
+    sheet = ss.insertSheet(APPLICATIONS_TAB);
+    sheet.appendRow(['Timestamp', 'Form', 'Source']);
+    sheet.setFrozenRows(1);
+    return sheet;
+  }
+  const header = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+  if (header.indexOf('Form') === -1) {
+    // Tab made before forms were merged: every row in it so far is a Growth Squad application
+    sheet.insertColumnAfter(1);
+    sheet.getRange(1, 2).setValue('Form');
+    const n = sheet.getLastRow() - 1;
+    if (n > 0) sheet.getRange(2, 2, n, 1).setValue('Growth Squad application');
+  }
+  return sheet;
+}
+
+// ── Run ONCE by hand after updating: copies everything already in the old
+// "Qualification Applications", "Coaching Fit Applications" and "Premium
+// Applications" tabs into "Program Applications", then sorts it oldest to
+// newest. The old tabs are left untouched as a backup. Won't run twice.
+function mergeOldApplicationTabs() {
+  const props = PropertiesService.getScriptProperties();
+  if (props.getProperty('OLD_APPLICATION_TABS_MERGED')) {
+    Logger.log('Already merged on ' + props.getProperty('OLD_APPLICATION_TABS_MERGED') + ' - nothing to do.');
+    return;
+  }
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let copied = 0;
+  Object.keys(APP_FORMS).forEach(tab => {
+    const old = ss.getSheetByName(tab);
+    if (!old || old.getLastRow() < 2) return;
+    const data = old.getDataRange().getValues();
+    const header = data[0];
+    data.slice(1).forEach(row => {
+      if (row.every(v => v === '')) return;
+      appendApplication_(tab, header, row.map(v => v instanceof Date ? v.toISOString() : v));
+      copied++;
+    });
+  });
+
+  // Oldest first
+  const sheet = applicationsSheet_();
+  const n = sheet.getLastRow() - 1;
+  if (n > 1) {
+    const range = sheet.getRange(2, 1, n, sheet.getLastColumn());
+    const time = v => { const t = new Date(v).getTime(); return isNaN(t) ? 0 : t; };
+    range.setValues(range.getValues().sort((a, b) => time(a[0]) - time(b[0])));
+  }
+  props.setProperty('OLD_APPLICATION_TABS_MERGED', new Date().toISOString());
+  Logger.log('Copied ' + copied + ' old applications into ' + APPLICATIONS_TAB + '.');
+}
+
 // ── Shared helpers ──────────────────────────────────────────────────────
+
+// ── 2027 Growth Squad Giveaway (giveaway/index.html) ──────────────
+
+function handleGiveawayEntry_(p) {
+  // Referral bonus: if this person entered through a friend's link and wins, the friend wins the same prize.
+  // Look the friend up now so the row already shows who referred them.
+  const referrer = findGiveawayReferrer_(p.referredBy);
+  appendRow_('Giveaway Entries',
+    ['Timestamp', 'First Name', 'Last Name', 'Email', 'Country', 'Instagram', 'Situation', 'Why They Deserve To Win', 'Source',
+     'Referral Code', 'Referred By (code)', 'Referred By (name)', 'Referred By (email)'],
+    [p.timestamp, p.firstName, p.lastName, p.email, p.country, p.instagram, p.situation, p.why, p.source,
+     p.referralCode, p.referredBy, referrer ? referrer.name : (p.referredBy ? 'Not found' : ''), referrer ? referrer.email : '']
+  );
+
+  sendNotifyEmail_(
+    `Giveaway entry: ${p.firstName || ''} ${p.lastName || ''}`.trim(),
+    [
+      `Name: ${p.firstName || ''} ${p.lastName || ''}`,
+      `Email: ${p.email || ''}`,
+      `Country: ${p.country || ''}`,
+      `Instagram: ${p.instagram || ''}`,
+      `Situation: ${p.situation || ''}`,
+      '',
+      'Why they deserve to win:',
+      p.why || '',
+      '',
+      `Referral code: ${p.referralCode || ''}`,
+      `Referred by: ${referrer ? referrer.name + ' (' + referrer.email + ')' : (p.referredBy || 'nobody')}`,
+      `Submitted: ${p.timestamp || ''}`
+    ].join('\n')
+  );
+
+  // Entrants agreed to emails on the form, so they join the Master Email List.
+  syncToMailerLite_(p.email, p.firstName, p.lastName, mlGroupId_('MAILERLITE_GROUP_MASTER_ID') || MASTER_EMAIL_LIST_GROUP_ID);
+
+  return jsonResponse_({ ok: true });
+}
+
+// ── Free Live Coaching Session (free-coaching-session/index.html) ───────────────────────
+
+function handleCoachingSessionRegistration_(p) {
+  // No Google Sheet row for these (Eric's call): just the notification email + MailerLite.
+  sendNotifyEmail_(
+    `Coaching session registration: ${p.firstName || ''}`.trim(),
+    [
+      `Name: ${p.firstName || ''}`,
+      `Email: ${p.email || ''}`,
+      `Busy player aged 24-35: ${p.busyAged || ''}`,
+      `Mainly plays: ${p.wherePlay || ''}`,
+      `Outside ultimate: ${p.situation || ''}`,
+      '',
+      `Submitted: ${p.timestamp || ''}`
+    ].join('\n')
+  );
+
+  // Registrants agreed to emails on the form, so they join the Master Email List.
+  syncToMailerLite_(p.email, p.firstName, '', mlGroupId_('MAILERLITE_GROUP_MASTER_ID') || MASTER_EMAIL_LIST_GROUP_ID);
+
+  return jsonResponse_({ ok: true });
+}
+
+// Finds the entrant whose referral code was used (Giveaway Entries tab). Returns {name, email} or null.
+function findGiveawayReferrer_(code) {
+  code = String(code || '').trim().toUpperCase();
+  if (!code) return null;
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Giveaway Entries');
+  if (!sheet || sheet.getLastRow() < 2) return null;
+  const rows = sheet.getDataRange().getValues();
+  const head = rows[0].map(String);
+  const col = head.indexOf('Referral Code');
+  if (col < 0) return null;
+  const first = head.indexOf('First Name'), last = head.indexOf('Last Name'), email = head.indexOf('Email');
+  for (let r = rows.length - 1; r >= 1; r--) {
+    if (String(rows[r][col]).trim().toUpperCase() === code) {
+      return { name: (rows[r][first] + ' ' + rows[r][last]).trim(), email: String(rows[r][email]) };
+    }
+  }
+  return null;
+}
+
+// ── Helpers ─────────────────────────────────────────────────────────────
 
 function appendRow_(sheetName, header, row) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -379,14 +646,24 @@ function appendRow_(sheetName, header, row) {
   if (!sheet) {
     sheet = ss.insertSheet(sheetName);
     sheet.appendRow(header);
+  } else if (sheet.getLastColumn() < header.length) {
+    // A question was added at the end since this tab was made: label the new column(s)
+    const have = sheet.getLastColumn();
+    sheet.getRange(1, have + 1, 1, header.length - have).setValues([header.slice(have)]);
   }
-  sheet.appendRow(row.map(v => v == null ? '' : v));
+  sheet.appendRow(row.map(v => sheetSafe_(v == null ? '' : v)));
 }
 
+// Never lets a failed alert email (e.g. daily quota used up) stop the rest -
+// the Sheet row and MailerLite sync still happen.
 function sendNotifyEmail_(subject, body) {
   const notifyEmail = PropertiesService.getScriptProperties().getProperty('NOTIFY_EMAIL');
   if (!notifyEmail) return;
-  MailApp.sendEmail(notifyEmail, subject, body);
+  try {
+    MailApp.sendEmail(notifyEmail, String(subject).slice(0, 200), body);
+  } catch (err) {
+    console.error('Notify email failed: ' + err);
+  }
 }
 
 function mlGroupId_(propertyName) {
@@ -395,7 +672,12 @@ function mlGroupId_(propertyName) {
 
 function syncToMailerLite_(email, firstName, lastName, groupId) {
   const apiKey = PropertiesService.getScriptProperties().getProperty('MAILERLITE_API_KEY');
+  email = String(email || '').trim();
   if (!email) return;
+  if (!isEmail_(email)) {
+    logMailerLiteError_(email.slice(0, 100), groupId, 'skipped', 'Not a valid email address');
+    return;
+  }
   if (!apiKey) {
     logMailerLiteError_(email, groupId, 'skipped', 'MAILERLITE_API_KEY script property is not set');
     return;
