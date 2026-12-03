@@ -138,7 +138,7 @@
 
   <!-- ─── TOP BAR (sticky, links to the application section) ─────────── -->
   <div class="reveal sticky top-0 z-50 bg-[#232321]" style="transition-delay:0.02s">
-    <a href="#qf-card" class="flex items-center justify-center py-4 px-4 text-xs sm:text-sm font-bold uppercase tracking-widest text-white hover:text-white/80 transition-colors">Applications open: See if you're a fit →</a>
+    <a href="#qf-card" class="flex items-center justify-center py-4 px-4 text-xs sm:text-sm font-bold uppercase tracking-widest text-white hover:text-white/80 transition-colors">See if you're a fit: book your 1:1 call →</a>
   </div>
 
   <!-- ─── HERO (pain-based hook) ──────────────────────────────────── -->
@@ -178,7 +178,7 @@
         Busy Ultimate Players <span class="whitespace-nowrap">Aged 24&#8209;35:</span>
       </h1>
       <p class="reveal mt-3 md:mt-4 text-[1.3rem] sm:text-[1.7rem] md:text-[2.1rem] font-extrabold text-gray-900 leading-tight tracking-[-0.03em]" style="transition-delay:0.14s">
-        Level up your game with a plan that fits your life.
+        Get more blocks and earn more separation – with a plan that fits your life.
       </p>
     </div>
 
@@ -261,7 +261,7 @@
         <p class="mt-1 text-[13px] sm:text-sm text-gray-500">300+ players coached</p>
       </div>
       <p class="reveal mt-8 text-base md:text-lg text-gray-600 max-w-2xl mx-auto leading-relaxed" style="transition-delay:0.34s">
-        An online ultimate-specific training program – built for the busy athlete.
+        An online ultimate-specific training program, built for the busy athlete.
       </p>
     </div>
   </section>
@@ -270,7 +270,7 @@
   <section class="pt-10 pb-12 px-6">
     <div class="max-w-6xl mx-auto grid md:grid-cols-2 gap-10 md:gap-16 items-start">
       <div class="reveal">
-        <h2 class="text-4xl md:text-5xl font-semibold text-gray-900 leading-[1.1] tracking-tight mb-8">Just trying harder won't make you a better ultimate player.</h2>
+        <h2 class="text-4xl lg:text-5xl font-semibold text-gray-900 leading-[1.1] tracking-tight mb-8" style="text-wrap:balance">Most training plans aren't built for ultimate, or for your schedule.</h2>
         <div class="rounded-2xl overflow-hidden shadow-sm">
           <img src="rampage-backhand.jpg" alt="Eric throwing a low backhand around a marker" loading="lazy" width="1200" height="806" class="w-full h-auto" />
         </div>
@@ -481,7 +481,7 @@
     <div class="relative max-w-4xl mx-auto">
       <div class="reveal text-center mb-10">
         <p class="text-sm font-semibold text-brand uppercase tracking-widest mb-3">What Happens Next</p>
-        <h2 class="text-3xl md:text-4xl font-extrabold text-gray-900 leading-tight">See if you're a fit.</h2>
+        <h2 class="text-3xl md:text-4xl font-extrabold text-gray-900 leading-tight">See if you're a fit</h2>
       </div>
       <div class="max-w-xl mx-auto">
         <div class="reveal-scale bg-white rounded-3xl shadow-lg border border-gray-100 p-6 md:p-8" id="qf-card">
@@ -504,12 +504,12 @@
         <div id="qf-contact" class="qf-step">
           <h3 class="text-xl font-bold text-gray-900 mb-3">Apply for the Program</h3>
           
-          <p class="text-base text-gray-500 leading-relaxed mb-5">Fill out your details and answer a few quick questions to see if you're a fit.</p>
+          <p class="text-base text-gray-500 leading-relaxed mb-5">Fill out your details and answer a few quick questions, then pick a time for your call.</p>
           <form id="qf-contact-form" class="space-y-3" novalidate>
-            <input type="email" id="qf-email" required autocomplete="email" placeholder="Email address *" class="qf-input w-full border-2 border-gray-200 rounded-xl px-5 py-4 text-lg font-medium text-gray-800 placeholder-gray-400 bg-gray-50 transition" />
+            <input type="email" id="qf-email" required autocomplete="email" aria-label="Email address" placeholder="Email address *" class="qf-input w-full border-2 border-gray-200 rounded-xl px-5 py-4 text-lg font-medium text-gray-800 placeholder-gray-400 bg-gray-50 transition" />
             <div class="grid grid-cols-2 gap-3">
-              <input type="text" id="qf-first" required placeholder="First name *" class="qf-input w-full border-2 border-gray-200 rounded-xl px-5 py-4 text-lg font-medium text-gray-800 placeholder-gray-400 bg-gray-50 transition" />
-              <input type="text" id="qf-last" required placeholder="Last name *" class="qf-input w-full border-2 border-gray-200 rounded-xl px-5 py-4 text-lg font-medium text-gray-800 placeholder-gray-400 bg-gray-50 transition" />
+              <input type="text" id="qf-first" required autocomplete="given-name" aria-label="First name" placeholder="First name *" class="qf-input w-full border-2 border-gray-200 rounded-xl px-5 py-4 text-lg font-medium text-gray-800 placeholder-gray-400 bg-gray-50 transition" />
+              <input type="text" id="qf-last" required autocomplete="family-name" aria-label="Last name" placeholder="Last name *" class="qf-input w-full border-2 border-gray-200 rounded-xl px-5 py-4 text-lg font-medium text-gray-800 placeholder-gray-400 bg-gray-50 transition" />
             </div>
             <button type="submit" class="w-full bg-brand text-white font-bold py-4 rounded-xl hover:bg-brand-dark transition-colors text-lg shadow-sm mt-2">Next →</button>
             <p class="text-xs leading-snug text-gray-500 text-center">By continuing, you agree to receive emails from us about our programs and other training content. You can unsubscribe anytime. See our <a href="/privacy/" target="_blank" class="underline underline-offset-2 hover:text-gray-700">Privacy Policy</a>.</p>
@@ -535,7 +535,7 @@
             </div>
             <div id="qf-q1-other" class="hidden">
               <label for="qf-q1-other-text" class="block text-lg font-medium text-gray-900 mb-2">Where do you mostly play?</label>
-              <input type="text" id="qf-q1-other-text" placeholder="Tell us where..." class="qf-input w-full border-2 border-gray-200 rounded-xl px-5 py-4 text-lg font-medium text-gray-800 placeholder-gray-400 transition" />
+              <input type="text" id="qf-q1-other-text" placeholder="Tell us where..." class="qf-input w-full border-2 border-gray-200 rounded-xl px-5 py-4 text-lg font-medium text-gray-800 placeholder-gray-400 bg-gray-50 transition" />
             </div>
             <div>
               <label for="qf-situation" class="block text-lg font-medium text-gray-900 mb-2">Which option below best describes your current scenario outside of ultimate?</label>
@@ -584,7 +584,7 @@
             </div>
             <div>
               <label for="qf-instagram" class="block text-lg font-medium text-gray-900 mb-2">What's your Instagram handle? (In case we need to reach you with any questions.)</label>
-              <input type="text" id="qf-instagram" required autocapitalize="none" placeholder="@yourhandle *" class="qf-input w-full border-2 border-gray-200 rounded-xl px-5 py-4 text-lg font-medium text-gray-800 placeholder-gray-400 transition" />
+              <input type="text" id="qf-instagram" required autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="@yourhandle *" class="qf-input w-full border-2 border-gray-200 rounded-xl px-5 py-4 text-lg font-medium text-gray-800 placeholder-gray-400 transition" />
             </div>
             <button type="submit" class="w-full bg-brand text-white font-bold py-4 rounded-xl hover:bg-brand-dark transition-colors text-lg shadow-sm mt-2">Apply →</button>
           </form>
@@ -601,14 +601,14 @@
             </div>
             <div class="border-l-4 border-gray-200 pl-4 md:pl-5 mb-6 space-y-3 text-base text-gray-700 leading-relaxed">
               <p>Next steps are to see if we're a fit to work together.</p>
-              <p>Inside this call, we'll:</p>
+              <p>On this call, you'll:</p>
               <ul class="list-disc pl-5 space-y-1.5 marker:text-gray-400">
-                <li>Talk through your goals</li>
-                <li>Talk through the problems in your game you're hoping to solve in the next 90 days</li>
-                <li>Walk you through our program options if it feels like we're a fit</li>
+                <li>Get clear on your goals for the season ahead</li>
+                <li>Pinpoint the problems in your game to solve over the next 90 days</li>
+                <li>See which program option fits you best, if we're a fit</li>
               </ul>
               <p>Immediately after you book, you'll get some more information on how our programs work, and what to expect during the call.</p>
-              <p class="font-bold text-gray-900">Please book your call below now.</p>
+              <p class="font-bold text-gray-900">Pick a time below that suits you.</p>
               <p>Talk soon,<br />-Eric</p>
             </div>
           </div>
@@ -1126,11 +1126,20 @@
       bookEl.querySelector('span').className = 'w-2 h-2 rounded-full ' + (phase === 'book' ? 'bg-brand' : 'bg-gray-300');
     }
 
+    // Scroll so the top of the form card sits just below the sticky top bar.
+    // (Centring it hid the top of the questions step on phones, where that step
+    // is taller than the screen.)
+    function scrollToCard() {
+      const bar = document.querySelector('body > .sticky');
+      const offset = (bar ? bar.offsetHeight : 0) + 16;
+      const top = document.getElementById('qf-card').getBoundingClientRect().top + window.scrollY - offset;
+      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    }
     function showStep(id) {
       setProgressPhase(id === 'qf-approved' ? 'book' : 'fill');
       const current = document.querySelector('#qf-card .qf-step:not(.hidden)');
       const next = document.getElementById(id);
-      document.getElementById('qf-card').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      scrollToCard();
 
       if (!current || current === next) {
         next.classList.remove('hidden');
@@ -1153,6 +1162,10 @@
     document.getElementById('qf-contact-form').addEventListener('submit', function (e) {
       e.preventDefault();
       if (!this.reportValidity()) return;
+      // Double tap on Next: only the first one counts (no duplicate lead rows)
+      if (document.getElementById('qf-contact').classList.contains('hidden') || this.dataset.busy) return;
+      this.dataset.busy = '1';
+      setTimeout(() => { delete this.dataset.busy; }, 600);
 
       answers.email = document.getElementById('qf-email').value.trim();
       answers.firstName = document.getElementById('qf-first').value.trim();
@@ -1169,14 +1182,22 @@
         firstName: answers.firstName,
         lastName: answers.lastName
       });
-
+      // Browser Back from the questions returns here, with their details still filled in
+      history.pushState({ qfStep: 'qf-questions' }, '');
       showStep('qf-questions');
+    });
+    window.addEventListener('popstate', (e) => {
+      const want = (e.state && e.state.qfStep) || 'qf-contact';
+      const current = document.querySelector('#qf-card .qf-step:not(.hidden)');
+      if (!current || current.id === want || current.id === 'qf-approved') return;
+      showStep(want);
     });
 
     // "Where do you mostly play?" — reveal a follow-up text field on "Other"
     document.getElementById('qf-q1').addEventListener('change', function () {
       const other = document.getElementById('qf-q1-other');
       other.classList.toggle('hidden', this.value !== 'other');
+      document.getElementById('qf-q1-other-text').required = this.value === 'other';
     });
 
     // ── "Doesn't qualify" popup ────────────────────────────────────
@@ -1185,7 +1206,7 @@
     // applicant just sees a single, non-specific "not right now".
     function openPopup(reasonKey) {
       document.getElementById('qf-popup-title').textContent = "Not quite the right fit, right now.";
-      document.getElementById('qf-popup-message').textContent = "Thanks for applying. Based on your answers, it looks like this might not be the right fit for you right now — and that's okay.";
+      document.getElementById('qf-popup-message').textContent = "Thanks for applying. Based on your answers, it looks like this might not be the right fit for you right now – and that's okay.";
 
       document.getElementById('qf-popup').classList.remove('hidden');
       document.getElementById('qf-popup').classList.add('flex');
@@ -1243,7 +1264,10 @@
     document.getElementById('qf-questions-form').addEventListener('submit', function (e) {
       e.preventDefault();
       if (!this.reportValidity()) return;
-
+      // Double tap on Apply: only the first one counts (no duplicate rows or emails)
+      if (this.dataset.busy) return;
+      this.dataset.busy = '1';
+      setTimeout(() => { delete this.dataset.busy; }, 1500);
       const q1 = document.getElementById('qf-q1').value;
       const q2 = document.getElementById('qf-q2').value;
       const q3 = document.getElementById('qf-q3').value;
@@ -1256,7 +1280,8 @@
       answers.q3 = q3;
       answers.q4 = q4;
       answers.situation = document.getElementById('qf-situation').value;
-      answers.instagram = document.getElementById('qf-instagram').value.trim();
+      const handle = document.getElementById('qf-instagram').value.trim().replace(/^@+/, '');
+      answers.instagram = handle ? '@' + handle : '';
 
       answers.timestamp = new Date().toISOString();
       answers.source = 'eric-deng-ultimate.com/apply';
