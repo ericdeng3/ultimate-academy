@@ -10,7 +10,7 @@
  *                                            VIP "$9 Deposit" — type: 'lockin_vip_lead')
  *   - program-application/index.html (step 1 Continue — type: 'program_application_lead';
  *                                     application form — type: 'program_application'; both sent as POSTs)
- *   - giveaway/index.html      (2027 Growth Squad Giveaway entry form — type: 'giveaway_entry'; sent as a POST)
+ *   - giveaway/index.html      (2027 New Year Giveaway entry form — type: 'giveaway_entry'; sent as a POST)
  *   - free-coaching-session/index.html (Free Live Coaching Session registration — type: 'coaching_session_registration'; sent as a POST)
  *
  * This is a fresh, standalone script — not tied to whatever project used to
@@ -559,17 +559,32 @@ function mergeOldApplicationTabs() {
 
 // ── Shared helpers ──────────────────────────────────────────────────────
 
-// ── 2027 Growth Squad Giveaway (giveaway/index.html) ──────────────
+// ── 2027 New Year Giveaway (giveaway/index.html) ──────────────
+
+// WhatsApp message for winners (PLACEHOLDER wording - Eric to finalise). {name} becomes their first name.
+// Each entry row gets a link that opens WhatsApp with this message ready to send.
+// Only an email reply accepts a prize; this message just points them to the email.
+const GIVEAWAY_WHATSAPP_MESSAGE =
+  "Hi {name}, it's Eric from Eric Deng Ultimate. Congrats – you've been picked as a winner in our 2027 New Year Giveaway! 🎉\n\n" +
+  "I've just sent you an email with the details. To accept your prize, reply to that email within 24 hours. " +
+  "If you can't see it, check your spam or promotions folder.";
+
+function whatsAppLink_(phone, firstName) {
+  const digits = String(phone || '').replace(/\D/g, '');
+  if (digits.length < 6) return '';
+  const name = String(firstName || '').trim().split(/\s+/)[0] || 'there';
+  return 'https://wa.me/' + digits + '?text=' + encodeURIComponent(GIVEAWAY_WHATSAPP_MESSAGE.replace('{name}', name));
+}
 
 function handleGiveawayEntry_(p) {
   // Referral bonus: if this person entered through a friend's link and wins, the friend wins the same prize.
   // Look the friend up now so the row already shows who referred them.
   const referrer = findGiveawayReferrer_(p.referredBy);
   appendRow_('Giveaway Entries',
-    ['Timestamp', 'First Name', 'Last Name', 'Email', 'Country', 'Instagram', 'Situation', 'Why They Deserve To Win', 'Source',
-     'Referral Code', 'Referred By (code)', 'Referred By (name)', 'Referred By (email)'],
-    [p.timestamp, p.firstName, p.lastName, p.email, p.country, p.instagram, p.situation, p.why, p.source,
-     p.referralCode, p.referredBy, referrer ? referrer.name : (p.referredBy ? 'Not found' : ''), referrer ? referrer.email : '']
+    ['Timestamp', 'First Name', 'Last Name', 'Email', 'Phone', 'Country', 'Situation', 'Why They Deserve To Win', 'Source',
+     'Referral Code', 'Referred By (code)', 'Referred By (name)', 'Referred By (email)', 'WhatsApp (winners only)'],
+    [p.timestamp, p.firstName, p.lastName, p.email, p.phone, p.phoneCountry, p.situation, p.why, p.source,
+     p.referralCode, p.referredBy, referrer ? referrer.name : (p.referredBy ? 'Not found' : ''), referrer ? referrer.email : '', whatsAppLink_(p.phone, p.firstName)]
   );
 
   sendNotifyEmail_(
@@ -577,8 +592,8 @@ function handleGiveawayEntry_(p) {
     [
       `Name: ${p.firstName || ''} ${p.lastName || ''}`,
       `Email: ${p.email || ''}`,
-      `Country: ${p.country || ''}`,
-      `Instagram: ${p.instagram || ''}`,
+      `Phone: ${p.phone || ''}`,
+      `Country: ${p.phoneCountry || ''}`,
       `Situation: ${p.situation || ''}`,
       '',
       'Why they deserve to win:',

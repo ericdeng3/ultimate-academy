@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>
+    // ── Giveaway settings ── edit these
+    const GIVEAWAY = {
+      // When entries close, in UTC. Leave "" to hide the countdown bar.
+      // 9pm Thu 31 Dec 2026 Sydney time (AEDT, UTC+11) = 10:00 UTC
+      entriesClose: "2026-12-31T10:00:00Z",
+    };
+  </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 New Year Giveaway | Eric Deng Ultimate</title>
+  <meta name="description" content="Win a $1,000 program scholarship to help you crush the new year." />
+  <!-- Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-PK7BFTYPJZ"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-PK7BFTYPJZ');
+  </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Montserrat', 'ui-sans-serif', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: '#0A5CFF',
+            'brand-dark': '#0848CC',
+            'brand-light': '#EAF1FF',
+          },
+        },
+      },
+    }
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    /* Land on the entry form with room for the sticky top bar above it */
+    #enter { scroll-margin-top: 72px; }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    .reveal-scale {
+      opacity: 0;
+      transform: scale(0.96) translateY(16px);
+      transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal-scale.visible { opacity: 1; transform: scale(1) translateY(0); }
+
+    /* Qualification flow step transitions */
+    .qf-fade-out {
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+    .qf-fade-in {
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    .qf-fade-in-active { opacity: 1; transform: translateY(0); }
+
+    .qf-input, .qf-select, .lite-input {
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .qf-input:focus, .lite-input:focus, .lite-input:focus-within {
+      border-color: #0A5CFF;
+      box-shadow: 0 0 0 3px rgba(10,92,255,0.15);
+    }
+    .qf-select:focus {
+      border-color: #D1D5DB;
+    }
+
+    /* ── Custom video player (same as the apply page) ── */
+    @keyframes play-pulse { 0% { transform: scale(1); opacity: 0.55; } 100% { transform: scale(1.7); opacity: 0; } }
+    .play-ring { animation: play-pulse 1.8s cubic-bezier(0.2, 0.6, 0.3, 1) infinite; }
+    .play-ring.delay { animation-delay: 0.9s; }
+    @keyframes play-bob { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+    .play-btn { animation: play-bob 1.8s ease-in-out infinite; }
+    /* Softer version for the testimonials video: smaller, fainter ring and a gentler bob */
+    @keyframes play-pulse-soft { 0% { transform: scale(1); opacity: 0.3; } 100% { transform: scale(1.35); opacity: 0; } }
+    @keyframes play-bob-soft { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.025); } }
+    .vp-subtle .play-ring { animation: play-pulse-soft 2.4s ease-out infinite; }
+    .vp-subtle .play-ring.delay { display: none; }
+    .vp-subtle .play-btn { animation: play-bob-soft 2.4s ease-in-out infinite; }
+    .vp-overlay:hover .play-btn { animation-play-state: paused; transform: scale(1.1); }
+    @media (prefers-reduced-motion: reduce) { .play-ring, .play-btn, .vp-subtle .play-ring, .vp-subtle .play-btn { animation: none; } }
+    /* "Click to unmute" card: the card itself stays still; every few seconds a soft
+       white ring pulses out from its edge. Speaker waves fade in turn. */
+    .unmute-card { position: relative; border: 2px solid rgba(255,255,255,0.3); }
+    .unmute-card::after { content: ""; position: absolute; inset: -2px; border-radius: inherit; border: 2px solid rgba(255,255,255,0.6);
+                          animation: unmute-ring 3.5s ease-out infinite; pointer-events: none; }
+    @keyframes unmute-ring { 0% { transform: scale(1); opacity: 0.8; } 35% { transform: scale(1.12, 1.25); opacity: 0; } 100% { transform: scale(1.12, 1.25); opacity: 0; } }
+    .vp-unmute:hover .unmute-card { background-color: rgba(10,92,255,0.42); }
+    @keyframes wave-blink { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+    .wave { animation: wave-blink 1.4s ease-in-out infinite; }
+    .wave-2 { animation-delay: 0.35s; }
+    @media (prefers-reduced-motion: reduce) { .unmute-card::after, .wave { animation: none; } }
+    .vp-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 14px; font-size: 14px; text-align: left; transition: background-color 0.15s ease; }
+    .vp-row:hover, .vp-row:focus-visible { background: rgba(255,255,255,0.12); outline: none; }
+    .vp-row[aria-checked="true"] { background: rgba(255,255,255,0.1); }
+    .vp-menu-head { display: flex; align-items: center; padding: 9px 10px; font-size: 14px; font-weight: 600; border-bottom: 1px solid rgba(255,255,255,0.15); }
+    .vp-menu-open .vp-cog svg { transform: rotate(60deg); }
+    .vp-ui { opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
+    .vp.vp-active .vp-ui { opacity: 1; pointer-events: auto; }
+    .vp-progress:hover .vp-track, .vp-progress.dragging .vp-track { height: 6px; }   /* line thickens slightly when you go to grab it */
+    /* Volume slider (opens when the speaker is clicked) */
+    .vp-vol-wrap { width: 0; opacity: 0; overflow: hidden; transition: width 0.2s ease, opacity 0.2s ease; }
+    .vp-vol-open .vp-vol-wrap { width: 72px; opacity: 1; }
+    .vp-vol { -webkit-appearance: none; appearance: none; width: 64px; height: 4px; border-radius: 9999px; cursor: pointer;
+              background: linear-gradient(to right, #fff var(--vol, 100%), rgba(255,255,255,0.3) var(--vol, 100%)); }
+    .vp-vol::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; border-radius: 9999px; background: #fff; }
+    .vp-vol::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 9999px; background: #fff; }
+
+    .faq-body {
+      opacity: 0;
+      transition: opacity 0.18s ease;
+    }
+    .faq-body.faq-body-visible { opacity: 1; }
+
+    .faq-body { opacity: 0; transition: opacity 0.18s ease; }
+    .faq-body.faq-body-visible { opacity: 1; }
+  </style>
+</head>
+<body class="bg-white text-gray-900 font-sans antialiased">
+
+  <!-- ─── TOP BAR: countdown to entries closing (sticky; hidden until GIVEAWAY.entriesClose is set) ─── -->
+  <div id="countdown-bar" class="reveal sticky top-0 z-50 bg-[#232321]" style="transition-delay:0.02s" hidden>
+    <a href="#enter" id="countdown" aria-label="Time until entries close"
+       class="flex flex-col sm:flex-row items-center justify-center gap-x-6 gap-y-2 py-3 px-4">
+      <span class="text-sm sm:text-base font-bold text-white/80">Entries close in</span>
+      <span class="flex items-start gap-2 sm:gap-3">
+        <span class="text-center leading-none"><span data-cd="days" class="block text-xl sm:text-2xl font-extrabold text-white tabular-nums">00</span><span class="block mt-1 text-[11px] font-semibold text-white/60">Days</span></span><span class="text-xl sm:text-2xl font-normal text-white/25 leading-none">:</span><span class="text-center leading-none"><span data-cd="hrs" class="block text-xl sm:text-2xl font-extrabold text-white tabular-nums">00</span><span class="block mt-1 text-[11px] font-semibold text-white/60">Hrs</span></span><span class="text-xl sm:text-2xl font-normal text-white/25 leading-none">:</span><span class="text-center leading-none"><span data-cd="mins" class="block text-xl sm:text-2xl font-extrabold text-white tabular-nums">00</span><span class="block mt-1 text-[11px] font-semibold text-white/60">Mins</span></span><span class="text-xl sm:text-2xl font-normal text-white/25 leading-none">:</span><span class="text-center leading-none"><span data-cd="secs" class="block text-xl sm:text-2xl font-extrabold text-white tabular-nums">00</span><span class="block mt-1 text-[11px] font-semibold text-white/60">Secs</span></span>
+      </span>
+    </a>
+  </div>
+
+  <!-- ─── HERO ─── white, same as the apply page: headline, tagline, VSL, then the entry button + proof -->
+  <section class="relative text-center bg-white pt-8 md:pt-10 px-6">
+    <div class="max-w-4xl mx-auto mb-7 md:mb-8">
+      <h1 class="reveal text-[1.6rem] min-[380px]:text-[2rem] min-[430px]:text-[2.3rem] leading-[1.05] sm:text-[3.4rem] md:text-[4.1rem] font-extrabold tracking-[-0.035em] text-brand" style="transition-delay:0.08s; text-wrap:balance">
+        2027 <span class="whitespace-nowrap">New Year</span> Giveaway
+      </h1>
+      <p class="reveal mt-3 md:mt-4 text-[1.3rem] sm:text-[1.7rem] md:text-[2.1rem] font-extrabold text-gray-900 leading-tight tracking-[-0.03em]" style="transition-delay:0.14s; text-wrap:balance">
+        Win a $1,000 program scholarship to help you crush the new year.
+      </p>
+    </div>
+
+    <div id="hero-image-wrap" class="reveal-scale relative z-10 mx-auto" style="transition-delay:0.2s; max-width: 40rem;">
+      <div class="rounded-lg overflow-hidden shadow-xl">
+        <!-- Custom video player (same as the apply page). PLACEHOLDER: shows the apply page VSL until the giveaway video is ready -
+             swap data-src/data-poster/poster for the new files (name.mp4 + name-720.mp4 + name-480.mp4) -->
+        <div class="vp relative overflow-hidden bg-black select-none" data-src="../apply/vsl.mp4" data-poster="../apply/vsl-poster.jpg" data-speed="1.5" data-muted-autoplay>
+          <div class="vp-box relative w-full" style="padding-top: 56.25%;">
+            <video class="vp-video absolute inset-0 w-full h-full object-cover" playsinline muted preload="auto" poster="../apply/vsl-poster.jpg"></video>
+            <!-- Shown while the video plays muted -->
+            <button type="button" aria-label="Unmute and watch from the start" class="vp-unmute hidden absolute inset-0 w-full h-full flex items-center justify-center p-4 cursor-pointer">
+              <span class="unmute-card flex flex-col items-center gap-2 sm:gap-3 px-6 py-7 sm:px-10 sm:py-[46px] md:py-[50px] rounded-2xl bg-[#0A5CFF]/30 text-white shadow-xl">
+                <svg class="w-9 h-9 sm:w-12 sm:h-12" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3z"/>
+                  <path class="wave wave-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15.5 9.5a3.5 3.5 0 010 5"/>
+                  <path class="wave wave-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M18 7a7 7 0 010 10"/>
+                </svg>
+                <span class="text-base sm:text-xl md:text-2xl font-extrabold leading-tight text-center" style="text-shadow:0 1px 6px rgba(0,0,0,0.45)">Your video is playing<br />Click to unmute</span>
+              </span>
+            </button>
+            <button type="button" aria-label="Play video" class="vp-overlay absolute inset-0 w-full h-full flex items-center justify-center bg-black/35 hover:bg-black/25 transition-colors cursor-pointer">
+              <span class="relative flex items-center justify-center w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24">
+                <span class="play-ring absolute inset-0 rounded-full bg-brand"></span>
+                <span class="play-ring delay absolute inset-0 rounded-full bg-brand"></span>
+                <span class="play-btn relative flex items-center justify-center w-full h-full rounded-full bg-brand shadow-2xl transition-transform">
+                  <svg class="vp-icon-play w-7 h-7 sm:w-9 sm:h-9 md:w-10 md:h-10 text-white" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 001.52.85l10.98-6.86a1 1 0 000-1.7L9.52 4.29A1 1 0 008 5.14z"/></svg>
+                  <svg class="vp-icon-replay hidden w-7 h-7 sm:w-9 sm:h-9 md:w-10 md:h-10 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M5.1 15a7 7 0 101.6-7.3L4 9"/></svg>
+                </span>
+                <span class="vp-label absolute top-full left-1/2 -translate-x-1/2 mt-3 sm:mt-6 whitespace-nowrap px-3 sm:px-4 py-1 sm:py-1.5 rounded-full bg-black/55 text-white text-xs sm:text-sm md:text-base font-bold tracking-wide">Click to watch</span>
+              </span>
+            </button>
+            <!-- Playing controls: appear while the pointer is over the video (or after a tap on phones) -->
+            <div class="vp-ui absolute inset-x-0 bottom-0 px-3 pb-3 pt-12 bg-gradient-to-t from-black/60 via-black/20 to-transparent">
+              <!-- Progress line: click or drag to jump -->
+              <div class="vp-progress relative py-2 mb-1.5 cursor-pointer touch-none" role="slider" aria-label="Seek" tabindex="0">
+                <div class="vp-track relative h-1 rounded-full bg-white/30 transition-[height] duration-150">
+                  <div class="vp-played absolute inset-y-0 left-0 rounded-full bg-white" style="width:0%"></div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 sm:gap-2">
+                <button type="button" aria-label="Pause" class="vp-toggle flex-shrink-0 h-9 w-10 sm:w-11 flex items-center justify-center rounded-full bg-black/50 hover:bg-black/70 text-white transition-colors">
+                  <svg class="vp-ico-pause w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+                  <svg class="vp-ico-play hidden w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 001.52.85l10.98-6.86a1 1 0 000-1.7L9.52 4.29A1 1 0 008 5.14z"/></svg>
+                </button>
+                <div class="flex-shrink-0 h-9 flex items-center gap-0.5 sm:gap-1 pl-1 pr-3 rounded-full bg-black/50 text-white">
+                  <button type="button" aria-label="Back 10 seconds" class="vp-back h-8 w-8 flex items-center justify-center rounded-full hover:bg-white/15 transition-colors">
+                    <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M4.6 9A8 8 0 1112 20"/><text x="12.2" y="15.2" font-size="7" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">10</text></svg>
+                  </button>
+                  <button type="button" aria-label="Volume" aria-expanded="false" class="vp-mute h-8 w-8 flex items-center justify-center rounded-full hover:bg-white/15 transition-colors">
+                    <svg class="vp-ico-vol w-[18px] h-[18px]" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15.5 9.5a3.5 3.5 0 010 5M18 7a7 7 0 010 10"/></svg>
+                    <svg class="vp-ico-muted hidden w-[18px] h-[18px]" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16 9l5 6M21 9l-5 6"/></svg>
+                  </button>
+                  <span class="vp-vol-wrap flex items-center"><input type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume level" class="vp-vol" /></span>
+                  <span class="vp-time-now text-xs sm:text-sm font-semibold tabular-nums whitespace-nowrap">0:00</span>
+                </div>
+                <div class="ml-auto flex flex-shrink-0 items-center gap-1.5 sm:gap-2">
+                  <div class="relative">
+                    <button type="button" aria-label="Settings" aria-expanded="false" class="vp-cog h-9 w-9 flex items-center justify-center rounded-full bg-black/50 hover:bg-black/70 text-white transition-colors">
+                      <svg class="w-[18px] h-[18px] transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M10.3 4.3c.4-1.8 3-1.8 3.4 0a1.7 1.7 0 002.6 1.1c1.5-1 3.4.9 2.4 2.4a1.7 1.7 0 001.1 2.6c1.8.4 1.8 3 0 3.4a1.7 1.7 0 00-1.1 2.6c1 1.5-.9 3.4-2.4 2.4a1.7 1.7 0 00-2.6 1.1c-.4 1.8-3 1.8-3.4 0a1.7 1.7 0 00-2.6-1.1c-1.5 1-3.4-.9-2.4-2.4a1.7 1.7 0 00-1.1-2.6c-1.8-.4-1.8-3 0-3.4a1.7 1.7 0 001.1-2.6c-1-1.5.9-3.4 2.4-2.4a1.7 1.7 0 002.6-1.1z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                    <!-- Settings menu: speed + quality -->
+                    <div class="vp-menu hidden absolute bottom-full right-0 mb-2 w-[230px] rounded-xl bg-black/75 text-white shadow-xl overflow-y-auto overscroll-contain" role="menu" aria-label="Video settings"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <div class="pt-8 pb-16 md:pb-20">
+      <div class="reveal" style="transition-delay:0.26s">
+        <a href="#enter" class="inline-block bg-brand text-white text-base sm:text-lg font-bold px-10 sm:px-12 py-3.5 rounded-lg border-2 border-brand hover:bg-white hover:text-brand transition-colors shadow-sm">Enter the giveaway</a>
+        <p class="mt-3 text-sm sm:text-base text-gray-600">Free to enter. It takes about 2 minutes.</p>
+      </div>
+      <div class="reveal mt-6" style="transition-delay:0.3s">
+        <p class="flex items-center justify-center gap-2 text-[13px] sm:text-sm font-bold text-gray-900">
+          <span class="text-amber-400 tracking-[0.15em] text-base" aria-hidden="true">★★★★★</span>5-star rating
+        </p>
+        <p class="mt-1 text-[13px] sm:text-sm text-gray-500">300+ players coached</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── PRIZES ─── light grey band, same heading style as the apply page's program section -->
+  <section class="border-t border-gray-200 py-16 md:py-20 px-6 bg-[#F9FAFB]">
+    <div class="max-w-3xl mx-auto">
+      <div class="reveal text-center max-w-2xl mx-auto mb-10 md:mb-12">
+        <h2 class="text-3xl md:text-[2.75rem] font-semibold text-gray-900 leading-[1.1] tracking-tight">Here's what you could win</h2>
+      </div>
+
+      <div class="reveal grid md:grid-cols-2 gap-5">
+        <!-- 1st prize -->
+        <div class="bg-white rounded-3xl shadow-lg border-2 border-brand flex flex-col gap-2.5 p-6 md:p-7">
+          <p class="text-base font-bold text-brand leading-none">🥇 1st prize</p>
+          <p class="text-4xl font-extrabold text-gray-900 leading-none tracking-tight">$1,000</p>
+          <p class="text-lg font-semibold text-gray-900 leading-snug">Full ride scholarship</p>
+          <p class="text-base text-gray-600 leading-snug">3-month program, fully covered</p>
+          <p class="text-sm font-semibold text-gray-500 leading-snug">1 winner</p>
+        </div>
+        <!-- 2nd prize -->
+        <div class="bg-white rounded-3xl shadow-lg border border-gray-100 flex flex-col gap-2.5 p-6 md:p-7">
+          <p class="text-base font-bold text-gray-500 leading-none">🥈 2nd prize</p>
+          <p class="text-4xl font-extrabold text-gray-900 leading-none tracking-tight">$500</p>
+          <p class="text-lg font-semibold text-gray-900 leading-snug">Partial scholarship</p>
+          <p class="text-base text-gray-600 leading-snug">3-month program, $500 credit</p>
+          <p class="text-sm font-semibold text-gray-500 leading-snug">1 or more winners</p>
+        </div>
+      </div>
+
+      <!-- What the VIP program includes (both prizes are 3 months of VIP) -->
+      <div class="reveal mt-10">
+        <p class="text-lg md:text-xl font-semibold text-gray-900 mb-4">Both include:</p>
+        <ul class="space-y-2.5 text-base md:text-lg text-gray-800">
+          <li class="flex gap-3"><svg class="w-5 h-5 text-brand flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg><span><b>3 months VIP coaching & support</b> – from Eric and his community</span></li>
+          <li class="flex gap-3"><svg class="w-5 h-5 text-brand flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg><span><b>Custom ultimate-specific game plan</b> – fit to your unique goals</span></li>
+          <li class="flex gap-3"><svg class="w-5 h-5 text-brand flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg><span><b>Regular check-ins & feedback</b> – to help translate to on-field impact</span></li>
+        </ul>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ─── TESTIMONIALS ─── -->
+  <section class="border-t border-gray-200 py-16 md:py-20 px-6 bg-white">
+    <div class="max-w-4xl mx-auto">
+      <div class="reveal text-center mb-10 md:mb-12">
+        <h2 class="text-3xl md:text-[2.75rem] font-semibold text-gray-900 leading-[1.1] tracking-tight">What people are saying</h2>
+      </div>
+
+      <!-- Same 3 testimonials used on the homepage (index.html) — kept in
+           sync there; update both places if these are refreshed. Styled as
+           a staggered collage of small review-card tiles rather than a
+           plain grid — dense/small text on purpose, the highlighted
+           phrases do the skimming work. Rotation/overlap only applies at
+           sm+; mobile just stacks them cleanly. -->
+      <div class="reveal relative flex flex-col sm:flex-row sm:items-start sm:justify-center gap-5 sm:gap-0 pt-2 pb-4">
+        <div class="relative z-10 bg-white rounded-2xl p-4 shadow-xl w-full sm:w-64 sm:-rotate-3 sm:mr-[-4px]">
+          <div class="flex items-center gap-2 mb-2">
+            <img src="../Client%20Images/Kayla%20D.jpg" class="rounded-full w-8 h-8 flex-shrink-0 object-cover" alt="Kayla D." />
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-gray-900 truncate">Kayla D.</p>
+              <p class="text-[11px] text-gray-400 truncate">Club Player · USA</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-0.5 mb-2">
+            <svg class="w-3 h-3 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-3 h-3 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-3 h-3 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-3 h-3 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-3 h-3 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          </div>
+          <p class="text-xs text-gray-700 leading-snug">"Ultimate Academy has <mark class="bg-yellow-100 text-gray-800 rounded px-0.5">absolutely changed my game already in just a couple of weeks</mark>! My defense especially has greatly improved, I have always felt like I was just a step behind or so close to getting a block. After watching 2 webinars/trainings I was able to <mark class="bg-yellow-100 text-gray-800 rounded px-0.5">implement some new skills into my very next game and get 5 blocks</mark>. I'm working to increase my game IQ and learn skills that I just don't have access to in my local community. <mark class="bg-yellow-100 text-gray-800 rounded px-0.5">I can't wait to see how much more I'll grow as a player!</mark>"</p>
+        </div>
+
+        <div class="relative z-20 bg-white rounded-2xl p-4 shadow-xl w-full sm:w-64 sm:rotate-2 sm:-translate-y-3">
+          <div class="flex items-center gap-2 mb-2">
+            <img src="../Client%20Images/Kieran%20N.jpg" class="rounded-full w-8 h-8 flex-shrink-0 object-cover" alt="Kieran N." />
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-gray-900 truncate">Kieran N.</p>
+              <p class="text-[11px] text-gray-400 truncate">Club Player · Malaysia</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-0.5 mb-2">
+            <svg class="w-3 h-3 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-3 h-3 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-3 h-3 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-3 h-3 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-3 h-3 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          </div>
+          <p class="text-xs text-gray-700 leading-snug">"The greatest value I got from UA was <mark class="bg-yellow-100 text-gray-800 rounded px-0.5">clarity</mark>. All this time I've been training on my own, reusing drills that I've taken from trainings but never knowing what my problem was. Eric provided <mark class="bg-yellow-100 text-gray-800 rounded px-0.5">clear guidance and problem solving</mark> which improve my gameplay a lot. I'm 30 now, but <mark class="bg-yellow-100 text-gray-800 rounded px-0.5">I'm playing better now than I did in my mid 20s</mark>. I'm winning skies, I'm sending deeps, I'm getting bids on Os and Ds when I couldn't before. Highly recommended program, solid 11/10."</p>
+        </div>
+
+        <div class="relative z-10 bg-white rounded-2xl p-4 shadow-xl w-full sm:w-64 sm:-rotate-2 sm:ml-[-4px] sm:-translate-y-5">
+          <div class="flex items-center gap-2 mb-2">
+            <img src="../Client%20Images/Mia%20K.jfif" class="rounded-full w-8 h-8 flex-shrink-0 object-cover" alt="Mia K." />
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-gray-900 truncate">Mia K.</p>
+              <p class="text-[11px] text-gray-400 truncate">Club Player · USA</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-0.5 mb-2">
+            <svg class="w-3 h-3 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-3 h-3 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-3 h-3 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-3 h-3 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-3 h-3 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          </div>
+          <p class="text-xs text-gray-700 leading-snug">"Just one month so far, and <mark class="bg-yellow-100 text-gray-800 rounded px-0.5">so much growth</mark> because of Ultimate Academy! 🚀 Having a set plan has really helped me to get out there and <mark class="bg-yellow-100 text-gray-800 rounded px-0.5">train more often with confidence</mark>. Already, I can see that the consistency is paying off in improving my skills and implementing them in games. Workshops have been another source of <mark class="bg-yellow-100 text-gray-800 rounded px-0.5">immediate improvement</mark> for me. I am such a fan of how Eric breaks down concepts visually and with helpful mnemonics that I can remember in-game 🧠. Amazing program. 10/10 would recommend!"</p>
+        </div>
+      </div>
+
+      <div class="reveal rounded-xl overflow-hidden shadow-lg mt-10 mb-6 mx-auto" style="max-width: 48rem;">
+        <!-- Custom video player: silent preview loop + play prompt; once playing, a hover control bar (tap to pause) -->
+        <div class="vp vp-subtle relative overflow-hidden bg-black select-none" data-src="../apply/testimonials.mp4" data-preview="../apply/testimonials-preview.mp4" data-poster="../apply/testimonials-poster.jpg" data-speed="1.5">
+          <div class="vp-box relative w-full" style="padding-top: 56.25%;">
+            <video class="vp-video absolute inset-0 w-full h-full object-cover" playsinline preload="metadata" poster="../apply/testimonials-poster.jpg"></video>
+            <video class="vp-preview absolute inset-0 w-full h-full object-cover pointer-events-none" src="../apply/testimonials-preview.mp4" poster="../apply/testimonials-poster.jpg" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
+            <button type="button" aria-label="Play video" class="vp-overlay absolute inset-0 w-full h-full flex items-center justify-center cursor-pointer">
+              <span class="relative flex items-center justify-center w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24">
+                <span class="play-ring absolute inset-0 rounded-full bg-brand"></span>
+                <span class="play-ring delay absolute inset-0 rounded-full bg-brand"></span>
+                <span class="play-btn relative flex items-center justify-center w-full h-full rounded-full bg-brand shadow-2xl transition-transform">
+                  <svg class="vp-icon-play w-7 h-7 sm:w-9 sm:h-9 md:w-10 md:h-10 text-white" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 001.52.85l10.98-6.86a1 1 0 000-1.7L9.52 4.29A1 1 0 008 5.14z"/></svg>
+                  <svg class="vp-icon-replay hidden w-7 h-7 sm:w-9 sm:h-9 md:w-10 md:h-10 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M5.1 15a7 7 0 101.6-7.3L4 9"/></svg>
+                </span>
+              </span>
+            </button>
+            <!-- Playing controls: appear while the pointer is over the video (or after a tap on phones) -->
+            <div class="vp-ui absolute inset-x-0 bottom-0 px-3 pb-3 pt-12 bg-gradient-to-t from-black/60 via-black/20 to-transparent">
+              <!-- Progress line: click or drag to jump -->
+              <div class="vp-progress relative py-2 mb-1.5 cursor-pointer touch-none" role="slider" aria-label="Seek" tabindex="0">
+                <div class="vp-track relative h-1 rounded-full bg-white/30 transition-[height] duration-150">
+                  <div class="vp-played absolute inset-y-0 left-0 rounded-full bg-white" style="width:0%"></div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 sm:gap-2">
+                <button type="button" aria-label="Pause" class="vp-toggle flex-shrink-0 h-9 w-10 sm:w-11 flex items-center justify-center rounded-full bg-black/50 hover:bg-black/70 text-white transition-colors">
+                  <svg class="vp-ico-pause w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+                  <svg class="vp-ico-play hidden w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 001.52.85l10.98-6.86a1 1 0 000-1.7L9.52 4.29A1 1 0 008 5.14z"/></svg>
+                </button>
+                <div class="flex-shrink-0 h-9 flex items-center gap-0.5 sm:gap-1 pl-1 pr-3 rounded-full bg-black/50 text-white">
+                  <button type="button" aria-label="Back 10 seconds" class="vp-back h-8 w-8 flex items-center justify-center rounded-full hover:bg-white/15 transition-colors">
+                    <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M4.6 9A8 8 0 1112 20"/><text x="12.2" y="15.2" font-size="7" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">10</text></svg>
+                  </button>
+                  <button type="button" aria-label="Volume" aria-expanded="false" class="vp-mute h-8 w-8 flex items-center justify-center rounded-full hover:bg-white/15 transition-colors">
+                    <svg class="vp-ico-vol w-[18px] h-[18px]" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15.5 9.5a3.5 3.5 0 010 5M18 7a7 7 0 010 10"/></svg>
+                    <svg class="vp-ico-muted hidden w-[18px] h-[18px]" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16 9l5 6M21 9l-5 6"/></svg>
+                  </button>
+                  <span class="vp-vol-wrap flex items-center"><input type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume level" class="vp-vol" /></span>
+                  <span class="vp-time-now text-xs sm:text-sm font-semibold tabular-nums whitespace-nowrap">0:00</span>
+                </div>
+                <div class="ml-auto flex flex-shrink-0 items-center gap-1.5 sm:gap-2">
+                  <div class="relative">
+                    <button type="button" aria-label="Settings" aria-expanded="false" class="vp-cog h-9 w-9 flex items-center justify-center rounded-full bg-black/50 hover:bg-black/70 text-white transition-colors">
+                      <svg class="w-[18px] h-[18px] transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M10.3 4.3c.4-1.8 3-1.8 3.4 0a1.7 1.7 0 002.6 1.1c1.5-1 3.4.9 2.4 2.4a1.7 1.7 0 001.1 2.6c1.8.4 1.8 3 0 3.4a1.7 1.7 0 00-1.1 2.6c1 1.5-.9 3.4-2.4 2.4a1.7 1.7 0 00-2.6 1.1c-.4 1.8-3 1.8-3.4 0a1.7 1.7 0 00-2.6-1.1c-1.5 1-3.4-.9-2.4-2.4a1.7 1.7 0 00-1.1-2.6c-1.8-.4-1.8-3 0-3.4a1.7 1.7 0 001.1-2.6c-1-1.5.9-3.4 2.4-2.4a1.7 1.7 0 002.6-1.1z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                    <!-- Settings menu: speed + quality -->
+                    <div class="vp-menu hidden absolute bottom-full right-0 mb-2 w-[230px] rounded-xl bg-black/75 text-white shadow-xl overflow-y-auto overscroll-contain" role="menu" aria-label="Video settings"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p class="reveal text-center text-[11px] text-gray-400 italic max-w-md mx-auto leading-relaxed">Individual experiences shown here may not be typical. Results depend on each athlete's background, effort, and consistency – these are shared as examples, not guarantees.</p>
+    </div>
+  </section>
+
+  <!-- ─── ENTRY FORM ─── same section and card style as the apply page's application form -->
+  <section id="enter" class="border-t border-gray-200 relative overflow-hidden py-16 md:py-20 px-6 bg-[#F9FAFB]">
+    <div class="relative max-w-4xl mx-auto">
+      <div class="reveal text-center mb-8 md:mb-10">
+        <h2 class="text-3xl md:text-[2.75rem] font-extrabold text-brand leading-[1.05] tracking-[-0.035em]">Enter the giveaway</h2>
+      </div>
+      <div class="max-w-xl mx-auto">
+        <div class="reveal-scale bg-white rounded-3xl shadow-lg border border-gray-100 p-6 md:p-8">
+
+        <form id="entry-form" novalidate class="space-y-4">
+          <div class="space-y-3">
+            <div>
+              <p class="text-base font-bold text-gray-900">First, where can we reach you?</p>
+              <p class="mt-1 text-sm text-gray-500 leading-snug">(You'll be notified through these details if you win.)</p>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-3">
+              <input type="text" name="firstName" required autocomplete="given-name" aria-label="First name" placeholder="First name *"
+                     class="lite-input w-full border-2 border-gray-200 rounded-xl px-5 py-4 text-lg font-medium text-gray-800 placeholder-gray-400 bg-gray-50" />
+              <input type="text" name="lastName" required autocomplete="family-name" aria-label="Last name" placeholder="Last name *"
+                     class="lite-input w-full border-2 border-gray-200 rounded-xl px-5 py-4 text-lg font-medium text-gray-800 placeholder-gray-400 bg-gray-50" />
+            </div>
+            <input type="email" name="email" required autocomplete="email" aria-label="Email address" placeholder="Email address *"
+                   class="lite-input w-full border-2 border-gray-200 rounded-xl px-5 py-4 text-lg font-medium text-gray-800 placeholder-gray-400 bg-gray-50" />
+            <!-- Phone: country code picker (shows just "AU +61") + the rest of the number -->
+            <div class="lite-input flex items-stretch border-2 border-gray-200 rounded-xl bg-gray-50">
+              <div class="relative flex-shrink-0 flex items-center gap-2 pl-4 pr-3 border-r-2 border-gray-200">
+                <img id="dial-flag" src="" alt="" width="24" height="16" class="hidden w-6 h-4 rounded-[3px] object-cover shadow-[0_0_0_1px_rgba(0,0,0,0.08)]" />
+                <span id="dial-show" class="text-lg font-medium text-gray-400 whitespace-nowrap" aria-hidden="true">Code *</span>
+                <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                <select id="dial" name="phoneCountry" required aria-label="Country code" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                  <option value="" disabled selected>Country code</option>
+                  <optgroup label="Most common">
+                    <option value="US" data-dial="+1" data-name="United States">🇺🇸 United States (+1)</option>
+                    <option value="CA" data-dial="+1" data-name="Canada">🇨🇦 Canada (+1)</option>
+                    <option value="GB" data-dial="+44" data-name="United Kingdom">🇬🇧 United Kingdom (+44)</option>
+                    <option value="AU" data-dial="+61" data-name="Australia">🇦🇺 Australia (+61)</option>
+                    <option value="NZ" data-dial="+64" data-name="New Zealand">🇳🇿 New Zealand (+64)</option>
+                  </optgroup>
+                  <optgroup label="All countries">
+                    <option value="AF" data-dial="+93" data-name="Afghanistan">🇦🇫 Afghanistan (+93)</option>
+                    <option value="AL" data-dial="+355" data-name="Albania">🇦🇱 Albania (+355)</option>
+                    <option value="DZ" data-dial="+213" data-name="Algeria">🇩🇿 Algeria (+213)</option>
+                    <option value="AD" data-dial="+376" data-name="Andorra">🇦🇩 Andorra (+376)</option>
+                    <option value="AO" data-dial="+244" data-name="Angola">🇦🇴 Angola (+244)</option>
+                    <option value="AG" data-dial="+1" data-name="Antigua and Barbuda">🇦🇬 Antigua and Barbuda (+1)</option>
+                    <option value="AR" data-dial="+54" data-name="Argentina">🇦🇷 Argentina (+54)</option>
+                    <option value="AM" data-dial="+374" data-name="Armenia">🇦🇲 Armenia (+374)</option>
+                    <option value="AU" data-dial="+61" data-name="Australia">🇦🇺 Australia (+61)</option>
+                    <option value="AT" data-dial="+43" data-name="Austria">🇦🇹 Austria (+43)</option>
+                    <option value="AZ" data-dial="+994" data-name="Azerbaijan">🇦🇿 Azerbaijan (+994)</option>
+                    <option value="BS" data-dial="+1" data-name="Bahamas">🇧🇸 Bahamas (+1)</option>
+                    <option value="BH" data-dial="+973" data-name="Bahrain">🇧🇭 Bahrain (+973)</option>
+                    <option value="BD" data-dial="+880" data-name="Bangladesh">🇧🇩 Bangladesh (+880)</option>
+                    <option value="BB" data-dial="+1" data-name="Barbados">🇧🇧 Barbados (+1)</option>
+                    <option value="BY" data-dial="+375" data-name="Belarus">🇧🇾 Belarus (+375)</option>
+                    <option value="BE" data-dial="+32" data-name="Belgium">🇧🇪 Belgium (+32)</option>
+                    <option value="BZ" data-dial="+501" data-name="Belize">🇧🇿 Belize (+501)</option>
+                    <option value="BJ" data-dial="+229" data-name="Benin">🇧🇯 Benin (+229)</option>
+                    <option value="BT" data-dial="+975" data-name="Bhutan">🇧🇹 Bhutan (+975)</option>
+                    <option value="BO" data-dial="+591" data-name="Bolivia">🇧🇴 Bolivia (+591)</option>
+                    <option value="BA" data-dial="+387" data-name="Bosnia and Herzegovina">🇧🇦 Bosnia and Herzegovina (+387)</option>
+                    <option value="BW" data-dial="+267" data-name="Botswana">🇧🇼 Botswana (+267)</option>
+                    <option value="BR" data-dial="+55" data-name="Brazil">🇧🇷 Brazil (+55)</option>
+                    <option value="BN" data-dial="+673" data-name="Brunei">🇧🇳 Brunei (+673)</option>
+                    <option value="BG" data-dial="+359" data-name="Bulgaria">🇧🇬 Bulgaria (+359)</option>
+                    <option value="BF" data-dial="+226" data-name="Burkina Faso">🇧🇫 Burkina Faso (+226)</option>
+                    <option value="BI" data-dial="+257" data-name="Burundi">🇧🇮 Burundi (+257)</option>
+                    <option value="KH" data-dial="+855" data-name="Cambodia">🇰🇭 Cambodia (+855)</option>
+                    <option value="CM" data-dial="+237" data-name="Cameroon">🇨🇲 Cameroon (+237)</option>
+                    <option value="CA" data-dial="+1" data-name="Canada">🇨🇦 Canada (+1)</option>
+                    <option value="CV" data-dial="+238" data-name="Cape Verde">🇨🇻 Cape Verde (+238)</option>
+                    <option value="CF" data-dial="+236" data-name="Central African Republic">🇨🇫 Central African Republic (+236)</option>
+                    <option value="TD" data-dial="+235" data-name="Chad">🇹🇩 Chad (+235)</option>
+                    <option value="CL" data-dial="+56" data-name="Chile">🇨🇱 Chile (+56)</option>
+                    <option value="CN" data-dial="+86" data-name="China">🇨🇳 China (+86)</option>
+                    <option value="CO" data-dial="+57" data-name="Colombia">🇨🇴 Colombia (+57)</option>
+                    <option value="KM" data-dial="+269" data-name="Comoros">🇰🇲 Comoros (+269)</option>
+                    <option value="CG" data-dial="+242" data-name="Congo">🇨🇬 Congo (+242)</option>
+                    <option value="CR" data-dial="+506" data-name="Costa Rica">🇨🇷 Costa Rica (+506)</option>
+                    <option value="HR" data-dial="+385" data-name="Croatia">🇭🇷 Croatia (+385)</option>
+                    <option value="CU" data-dial="+53" data-name="Cuba">🇨🇺 Cuba (+53)</option>
+                    <option value="CY" data-dial="+357" data-name="Cyprus">🇨🇾 Cyprus (+357)</option>
+                    <option value="CZ" data-dial="+420" data-name="Czech Republic">🇨🇿 Czech Republic (+420)</option>
+                    <option value="CD" data-dial="+243" data-name="Democratic Republic of the Congo">🇨🇩 Democratic Republic of the Congo (+243)</option>
+                    <option value="DK" data-dial="+45" data-name="Denmark">🇩🇰 Denmark (+45)</option>
+                    <option value="DJ" data-dial="+253" data-name="Djibouti">🇩🇯 Djibouti (+253)</option>
+                    <option value="DM" data-dial="+1" data-name="Dominica">🇩🇲 Dominica (+1)</option>
+                    <option value="DO" data-dial="+1" data-name="Dominican Republic">🇩🇴 Dominican Republic (+1)</option>
+                    <option value="EC" data-dial="+593" data-name="Ecuador">🇪🇨 Ecuador (+593)</option>
+                    <option value="EG" data-dial="+20" data-name="Egypt">🇪🇬 Egypt (+20)</option>
+                    <option value="SV" data-dial="+503" data-name="El Salvador">🇸🇻 El Salvador (+503)</option>
+                    <option value="GQ" data-dial="+240" data-name="Equatorial Guinea">🇬🇶 Equatorial Guinea (+240)</option>
+                    <option value="ER" data-dial="+291" data-name="Eritrea">🇪🇷 Eritrea (+291)</option>
+                    <option value="EE" data-dial="+372" data-name="Estonia">🇪🇪 Estonia (+372)</option>
+                    <option value="SZ" data-dial="+268" data-name="Eswatini">🇸🇿 Eswatini (+268)</option>
+                    <option value="ET" data-dial="+251" data-name="Ethiopia">🇪🇹 Ethiopia (+251)</option>
+                    <option value="FJ" data-dial="+679" data-name="Fiji">🇫🇯 Fiji (+679)</option>
+                    <option value="FI" data-dial="+358" data-name="Finland">🇫🇮 Finland (+358)</option>
+                    <option value="FR" data-dial="+33" data-name="France">🇫🇷 France (+33)</option>
+                    <option value="GA" data-dial="+241" data-name="Gabon">🇬🇦 Gabon (+241)</option>
+                    <option value="GM" data-dial="+220" data-name="Gambia">🇬🇲 Gambia (+220)</option>
+                    <option value="GE" data-dial="+995" data-name="Georgia">🇬🇪 Georgia (+995)</option>
+                    <option value="DE" data-dial="+49" data-name="Germany">🇩🇪 Germany (+49)</option>
+                    <option value="GH" data-dial="+233" data-name="Ghana">🇬🇭 Ghana (+233)</option>
+                    <option value="GR" data-dial="+30" data-name="Greece">🇬🇷 Greece (+30)</option>
+                    <option value="GD" data-dial="+1" data-name="Grenada">🇬🇩 Grenada (+1)</option>
+                    <option value="GT" data-dial="+502" data-name="Guatemala">🇬🇹 Guatemala (+502)</option>
+                    <option value="GN" data-dial="+224" data-name="Guinea">🇬🇳 Guinea (+224)</option>
+                    <option value="GW" data-dial="+245" data-name="Guinea-Bissau">🇬🇼 Guinea-Bissau (+245)</option>
+                    <option value="GY" data-dial="+592" data-name="Guyana">🇬🇾 Guyana (+592)</option>
+                    <option value="HT" data-dial="+509" data-name="Haiti">🇭🇹 Haiti (+509)</option>
+                    <option value="HN" data-dial="+504" data-name="Honduras">🇭🇳 Honduras (+504)</option>
+                    <option value="HK" data-dial="+852" data-name="Hong Kong">🇭🇰 Hong Kong (+852)</option>
+                    <option value="HU" data-dial="+36" data-name="Hungary">🇭🇺 Hungary (+36)</option>
+                    <option value="IS" data-dial="+354" data-name="Iceland">🇮🇸 Iceland (+354)</option>
+                    <option value="IN" data-dial="+91" data-name="India">🇮🇳 India (+91)</option>
+                    <option value="ID" data-dial="+62" data-name="Indonesia">🇮🇩 Indonesia (+62)</option>
+                    <option value="IR" data-dial="+98" data-name="Iran">🇮🇷 Iran (+98)</option>
+                    <option value="IQ" data-dial="+964" data-name="Iraq">🇮🇶 Iraq (+964)</option>
+                    <option value="IE" data-dial="+353" data-name="Ireland">🇮🇪 Ireland (+353)</option>
+                    <option value="IL" data-dial="+972" data-name="Israel">🇮🇱 Israel (+972)</option>
+                    <option value="IT" data-dial="+39" data-name="Italy">🇮🇹 Italy (+39)</option>
+                    <option value="CI" data-dial="+225" data-name="Ivory Coast">🇨🇮 Ivory Coast (+225)</option>
+                    <option value="JM" data-dial="+1" data-name="Jamaica">🇯🇲 Jamaica (+1)</option>
+                    <option value="JP" data-dial="+81" data-name="Japan">🇯🇵 Japan (+81)</option>
+                    <option value="JO" data-dial="+962" data-name="Jordan">🇯🇴 Jordan (+962)</option>
+                    <option value="KZ" data-dial="+7" data-name="Kazakhstan">🇰🇿 Kazakhstan (+7)</option>
+                    <option value="KE" data-dial="+254" data-name="Kenya">🇰🇪 Kenya (+254)</option>
+                    <option value="KI" data-dial="+686" data-name="Kiribati">🇰🇮 Kiribati (+686)</option>
+                    <option value="XK" data-dial="+383" data-name="Kosovo">🇽🇰 Kosovo (+383)</option>
+                    <option value="KW" data-dial="+965" data-name="Kuwait">🇰🇼 Kuwait (+965)</option>
+                    <option value="KG" data-dial="+996" data-name="Kyrgyzstan">🇰🇬 Kyrgyzstan (+996)</option>
+                    <option value="LA" data-dial="+856" data-name="Laos">🇱🇦 Laos (+856)</option>
+                    <option value="LV" data-dial="+371" data-name="Latvia">🇱🇻 Latvia (+371)</option>
+                    <option value="LB" data-dial="+961" data-name="Lebanon">🇱🇧 Lebanon (+961)</option>
+                    <option value="LS" data-dial="+266" data-name="Lesotho">🇱🇸 Lesotho (+266)</option>
+                    <option value="LR" data-dial="+231" data-name="Liberia">🇱🇷 Liberia (+231)</option>
+                    <option value="LY" data-dial="+218" data-name="Libya">🇱🇾 Libya (+218)</option>
+                    <option value="LI" data-dial="+423" data-name="Liechtenstein">🇱🇮 Liechtenstein (+423)</option>
+                    <option value="LT" data-dial="+370" data-name="Lithuania">🇱🇹 Lithuania (+370)</option>
+                    <option value="LU" data-dial="+352" data-name="Luxembourg">🇱🇺 Luxembourg (+352)</option>
+                    <option value="MO" data-dial="+853" data-name="Macau">🇲🇴 Macau (+853)</option>
+                    <option value="MG" data-dial="+261" data-name="Madagascar">🇲🇬 Madagascar (+261)</option>
+                    <option value="MW" data-dial="+265" data-name="Malawi">🇲🇼 Malawi (+265)</option>
+                    <option value="MY" data-dial="+60" data-name="Malaysia">🇲🇾 Malaysia (+60)</option>
+                    <option value="MV" data-dial="+960" data-name="Maldives">🇲🇻 Maldives (+960)</option>
+                    <option value="ML" data-dial="+223" data-name="Mali">🇲🇱 Mali (+223)</option>
+                    <option value="MT" data-dial="+356" data-name="Malta">🇲🇹 Malta (+356)</option>
+                    <option value="MH" data-dial="+692" data-name="Marshall Islands">🇲🇭 Marshall Islands (+692)</option>
+                    <option value="MR" data-dial="+222" data-name="Mauritania">🇲🇷 Mauritania (+222)</option>
+                    <option value="MU" data-dial="+230" data-name="Mauritius">🇲🇺 Mauritius (+230)</option>
+                    <option value="MX" data-dial="+52" data-name="Mexico">🇲🇽 Mexico (+52)</option>
+                    <option value="FM" data-dial="+691" data-name="Micronesia">🇫🇲 Micronesia (+691)</option>
+                    <option value="MD" data-dial="+373" data-name="Moldova">🇲🇩 Moldova (+373)</option>
+                    <option value="MC" data-dial="+377" data-name="Monaco">🇲🇨 Monaco (+377)</option>
+                    <option value="MN" data-dial="+976" data-name="Mongolia">🇲🇳 Mongolia (+976)</option>
+                    <option value="ME" data-dial="+382" data-name="Montenegro">🇲🇪 Montenegro (+382)</option>
+                    <option value="MA" data-dial="+212" data-name="Morocco">🇲🇦 Morocco (+212)</option>
+                    <option value="MZ" data-dial="+258" data-name="Mozambique">🇲🇿 Mozambique (+258)</option>
+                    <option value="MM" data-dial="+95" data-name="Myanmar">🇲🇲 Myanmar (+95)</option>
+                    <option value="NA" data-dial="+264" data-name="Namibia">🇳🇦 Namibia (+264)</option>
+                    <option value="NR" data-dial="+674" data-name="Nauru">🇳🇷 Nauru (+674)</option>
+                    <option value="NP" data-dial="+977" data-name="Nepal">🇳🇵 Nepal (+977)</option>
+                    <option value="NL" data-dial="+31" data-name="Netherlands">🇳🇱 Netherlands (+31)</option>
+                    <option value="NZ" data-dial="+64" data-name="New Zealand">🇳🇿 New Zealand (+64)</option>
+                    <option value="NI" data-dial="+505" data-name="Nicaragua">🇳🇮 Nicaragua (+505)</option>
+                    <option value="NE" data-dial="+227" data-name="Niger">🇳🇪 Niger (+227)</option>
+                    <option value="NG" data-dial="+234" data-name="Nigeria">🇳🇬 Nigeria (+234)</option>
+                    <option value="KP" data-dial="+850" data-name="North Korea">🇰🇵 North Korea (+850)</option>
+                    <option value="MK" data-dial="+389" data-name="North Macedonia">🇲🇰 North Macedonia (+389)</option>
+                    <option value="NO" data-dial="+47" data-name="Norway">🇳🇴 Norway (+47)</option>
+                    <option value="OM" data-dial="+968" data-name="Oman">🇴🇲 Oman (+968)</option>
+                    <option value="PK" data-dial="+92" data-name="Pakistan">🇵🇰 Pakistan (+92)</option>
+                    <option value="PW" data-dial="+680" data-name="Palau">🇵🇼 Palau (+680)</option>
+                    <option value="PS" data-dial="+970" data-name="Palestine">🇵🇸 Palestine (+970)</option>
+                    <option value="PA" data-dial="+507" data-name="Panama">🇵🇦 Panama (+507)</option>
+                    <option value="PG" data-dial="+675" data-name="Papua New Guinea">🇵🇬 Papua New Guinea (+675)</option>
+                    <option value="PY" data-dial="+595" data-name="Paraguay">🇵🇾 Paraguay (+595)</option>
+                    <option value="PE" data-dial="+51" data-name="Peru">🇵🇪 Peru (+51)</option>
+                    <option value="PH" data-dial="+63" data-name="Philippines">🇵🇭 Philippines (+63)</option>
+                    <option value="PL" data-dial="+48" data-name="Poland">🇵🇱 Poland (+48)</option>
+                    <option value="PT" data-dial="+351" data-name="Portugal">🇵🇹 Portugal (+351)</option>
+                    <option value="PR" data-dial="+1" data-name="Puerto Rico">🇵🇷 Puerto Rico (+1)</option>
+                    <option value="QA" data-dial="+974" data-name="Qatar">🇶🇦 Qatar (+974)</option>
+                    <option value="RO" data-dial="+40" data-name="Romania">🇷🇴 Romania (+40)</option>
+                    <option value="RU" data-dial="+7" data-name="Russia">🇷🇺 Russia (+7)</option>
+                    <option value="RW" data-dial="+250" data-name="Rwanda">🇷🇼 Rwanda (+250)</option>
+                    <option value="KN" data-dial="+1" data-name="Saint Kitts and Nevis">🇰🇳 Saint Kitts and Nevis (+1)</option>
+                    <option value="LC" data-dial="+1" data-name="Saint Lucia">🇱🇨 Saint Lucia (+1)</option>
+                    <option value="VC" data-dial="+1" data-name="Saint Vincent and the Grenadines">🇻🇨 Saint Vincent and the Grenadines (+1)</option>
+                    <option value="WS" data-dial="+685" data-name="Samoa">🇼🇸 Samoa (+685)</option>
+                    <option value="SM" data-dial="+378" data-name="San Marino">🇸🇲 San Marino (+378)</option>
+                    <option value="ST" data-dial="+239" data-name="Sao Tome and Principe">🇸🇹 Sao Tome and Principe (+239)</option>
+                    <option value="SA" data-dial="+966" data-name="Saudi Arabia">🇸🇦 Saudi Arabia (+966)</option>
+                    <option value="SN" data-dial="+221" data-name="Senegal">🇸🇳 Senegal (+221)</option>
+                    <option value="RS" data-dial="+381" data-name="Serbia">🇷🇸 Serbia (+381)</option>
+                    <option value="SC" data-dial="+248" data-name="Seychelles">🇸🇨 Seychelles (+248)</option>
+                    <option value="SL" data-dial="+232" data-name="Sierra Leone">🇸🇱 Sierra Leone (+232)</option>
+                    <option value="SG" data-dial="+65" data-name="Singapore">🇸🇬 Singapore (+65)</option>
+                    <option value="SK" data-dial="+421" data-name="Slovakia">🇸🇰 Slovakia (+421)</option>
+                    <option value="SI" data-dial="+386" data-name="Slovenia">🇸🇮 Slovenia (+386)</option>
+                    <option value="SB" data-dial="+677" data-name="Solomon Islands">🇸🇧 Solomon Islands (+677)</option>
+                    <option value="SO" data-dial="+252" data-name="Somalia">🇸🇴 Somalia (+252)</option>
+                    <option value="ZA" data-dial="+27" data-name="South Africa">🇿🇦 South Africa (+27)</option>
+                    <option value="KR" data-dial="+82" data-name="South Korea">🇰🇷 South Korea (+82)</option>
+                    <option value="SS" data-dial="+211" data-name="South Sudan">🇸🇸 South Sudan (+211)</option>
+                    <option value="ES" data-dial="+34" data-name="Spain">🇪🇸 Spain (+34)</option>
+                    <option value="LK" data-dial="+94" data-name="Sri Lanka">🇱🇰 Sri Lanka (+94)</option>
+                    <option value="SD" data-dial="+249" data-name="Sudan">🇸🇩 Sudan (+249)</option>
+                    <option value="SR" data-dial="+597" data-name="Suriname">🇸🇷 Suriname (+597)</option>
+                    <option value="SE" data-dial="+46" data-name="Sweden">🇸🇪 Sweden (+46)</option>
+                    <option value="CH" data-dial="+41" data-name="Switzerland">🇨🇭 Switzerland (+41)</option>
+                    <option value="SY" data-dial="+963" data-name="Syria">🇸🇾 Syria (+963)</option>
+                    <option value="TW" data-dial="+886" data-name="Taiwan">🇹🇼 Taiwan (+886)</option>
+                    <option value="TJ" data-dial="+992" data-name="Tajikistan">🇹🇯 Tajikistan (+992)</option>
+                    <option value="TZ" data-dial="+255" data-name="Tanzania">🇹🇿 Tanzania (+255)</option>
+                    <option value="TH" data-dial="+66" data-name="Thailand">🇹🇭 Thailand (+66)</option>
+                    <option value="TL" data-dial="+670" data-name="Timor-Leste">🇹🇱 Timor-Leste (+670)</option>
+                    <option value="TG" data-dial="+228" data-name="Togo">🇹🇬 Togo (+228)</option>
+                    <option value="TO" data-dial="+676" data-name="Tonga">🇹🇴 Tonga (+676)</option>
+                    <option value="TT" data-dial="+1" data-name="Trinidad and Tobago">🇹🇹 Trinidad and Tobago (+1)</option>
+                    <option value="TN" data-dial="+216" data-name="Tunisia">🇹🇳 Tunisia (+216)</option>
+                    <option value="TR" data-dial="+90" data-name="Turkey">🇹🇷 Turkey (+90)</option>
+                    <option value="TM" data-dial="+993" data-name="Turkmenistan">🇹🇲 Turkmenistan (+993)</option>
+                    <option value="TV" data-dial="+688" data-name="Tuvalu">🇹🇻 Tuvalu (+688)</option>
+                    <option value="UG" data-dial="+256" data-name="Uganda">🇺🇬 Uganda (+256)</option>
+                    <option value="UA" data-dial="+380" data-name="Ukraine">🇺🇦 Ukraine (+380)</option>
+                    <option value="AE" data-dial="+971" data-name="United Arab Emirates">🇦🇪 United Arab Emirates (+971)</option>
+                    <option value="GB" data-dial="+44" data-name="United Kingdom">🇬🇧 United Kingdom (+44)</option>
+                    <option value="US" data-dial="+1" data-name="United States">🇺🇸 United States (+1)</option>
+                    <option value="UY" data-dial="+598" data-name="Uruguay">🇺🇾 Uruguay (+598)</option>
+                    <option value="UZ" data-dial="+998" data-name="Uzbekistan">🇺🇿 Uzbekistan (+998)</option>
+                    <option value="VU" data-dial="+678" data-name="Vanuatu">🇻🇺 Vanuatu (+678)</option>
+                    <option value="VA" data-dial="+39" data-name="Vatican City">🇻🇦 Vatican City (+39)</option>
+                    <option value="VE" data-dial="+58" data-name="Venezuela">🇻🇪 Venezuela (+58)</option>
+                    <option value="VN" data-dial="+84" data-name="Vietnam">🇻🇳 Vietnam (+84)</option>
+                    <option value="YE" data-dial="+967" data-name="Yemen">🇾🇪 Yemen (+967)</option>
+                    <option value="ZM" data-dial="+260" data-name="Zambia">🇿🇲 Zambia (+260)</option>
+                    <option value="ZW" data-dial="+263" data-name="Zimbabwe">🇿🇼 Zimbabwe (+263)</option>
+                  </optgroup>
+                </select>
+              </div>
+              <input type="tel" name="phoneNumber" required autocomplete="tel-national" inputmode="tel" aria-label="Phone number" placeholder="Phone number *"
+                     class="min-w-0 flex-1 bg-transparent outline-none px-4 py-4 text-lg font-medium text-gray-800 placeholder-gray-400" />
+            </div>
+          </div>
+
+          <div class="pt-2">
+            <p id="situation-q" class="block text-base font-bold text-gray-900 mb-3">What do you do outside of ultimate? *</p>
+            <div role="radiogroup" aria-labelledby="situation-q" class="grid grid-cols-2 gap-3">
+              <label class="cursor-pointer">
+                <input type="radio" name="situation" value="Primarily working" required class="peer sr-only" />
+                <span class="block text-center border-2 border-gray-200 rounded-xl px-4 py-4 text-lg font-semibold text-gray-700 bg-gray-50 transition peer-checked:border-brand peer-checked:bg-brand-light peer-checked:text-brand peer-focus-visible:ring-4 peer-focus-visible:ring-brand/20">Working</span>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="situation" value="Primarily studying" required class="peer sr-only" />
+                <span class="block text-center border-2 border-gray-200 rounded-xl px-4 py-4 text-lg font-semibold text-gray-700 bg-gray-50 transition peer-checked:border-brand peer-checked:bg-brand-light peer-checked:text-brand peer-focus-visible:ring-4 peer-focus-visible:ring-brand/20">Studying</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="pt-2">
+            <label for="why" class="block text-base font-bold text-gray-900">Why do you deserve to win the giveaway? *</label>
+            <p id="why-hint" class="mt-1 mb-3 text-sm text-gray-500 leading-snug">Tell us about your goals for 2027, what's held you back, and what winning would mean for your game.</p>
+            <textarea id="why" name="why" required rows="5" aria-describedby="why-hint"
+                      class="lite-input w-full border-2 border-gray-200 rounded-xl px-5 py-4 text-base text-gray-800 placeholder-gray-400 bg-gray-50 resize-y"></textarea>
+          </div>
+
+          <p id="form-error" class="text-sm font-semibold text-red-600" hidden>Please fill in every field marked *.</p>
+          <p id="send-error" class="text-sm font-semibold text-red-600" hidden>Something went wrong sending your entry. Please check your connection and try again.</p>
+
+          <button type="submit" class="w-full bg-brand text-white font-bold py-4 rounded-xl hover:bg-brand-dark transition-colors text-lg shadow-sm">Enter the giveaway →</button>
+          <p class="text-xs leading-snug text-gray-500 text-center">By entering, you agree to the giveaway terms below, to be contacted by email, phone or WhatsApp if you win, and to receive emails from us about the program and other training content. You can unsubscribe anytime. See our <a href="/privacy/" target="_blank" class="underline underline-offset-2 hover:text-gray-700">Privacy Policy</a>.</p>
+        </form>
+        </div>
+      </div>
+      <div class="reveal max-w-xl mx-auto mt-10 md:mt-12 border-l-2 border-gray-200 pl-5 space-y-3.5 text-base md:text-lg text-gray-600 leading-relaxed">
+        <p>We'll pick the winners based on your answers above.</p>
+        <p>So take a couple of minutes on your answer. Be honest about where you're at and where you want to go.</p>
+        <p>Entries close at <b class="text-gray-900">9pm, 31 December 2026</b> (Sydney time), and winners will be contacted by email before <b class="text-gray-900">6 January 2027</b>.</p>
+        <p>Good luck – I'm excited to read your entries.</p>
+        <p>Talk soon,<br /><span class="font-semibold text-gray-900">-Eric</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── FAQ ─── copied from the thank-you page (personal link wording adjusted: they get it after entering) -->
+  <section class="border-t border-gray-200 py-16 md:py-20 px-6 bg-white">
+    <div class="max-w-3xl mx-auto">
+      <h2 class="reveal text-3xl md:text-[2.75rem] font-semibold text-gray-900 leading-[1.1] tracking-tight mb-10 md:mb-12">Frequently Asked Questions</h2>
+      <div class="reveal space-y-3" id="faq-list">
+        <div class="faq-item rounded-xl border border-gray-200 bg-white">
+          <button type="button" class="faq-btn w-full flex items-center justify-between gap-4 px-5 md:px-6 py-4 md:py-5 text-left" aria-expanded="false" onclick="toggleFaq(this)">
+            <span class="text-base md:text-lg font-semibold text-gray-900 leading-snug">When will I find out if I've won?</span>
+            <svg class="faq-chevron w-5 h-5 text-brand flex-shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div class="faq-body hidden px-5 md:px-6 pb-5 -mt-1 space-y-3 text-[15px] md:text-base text-gray-600 leading-relaxed">
+            <p>Entries close at <b>9pm, 31 December 2026</b> (Sydney time). We'll email every winner before <b>6 January 2027</b>.</p>
+            <p>Keep an eye on your inbox, and check your spam or promotions folder too.</p>
+          </div>
+        </div>
+        <div class="faq-item rounded-xl border border-gray-200 bg-white">
+          <button type="button" class="faq-btn w-full flex items-center justify-between gap-4 px-5 md:px-6 py-4 md:py-5 text-left" aria-expanded="false" onclick="toggleFaq(this)">
+            <span class="text-base md:text-lg font-semibold text-gray-900 leading-snug">What happens if I win?</span>
+            <svg class="faq-chevron w-5 h-5 text-brand flex-shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div class="faq-body hidden px-5 md:px-6 pb-5 -mt-1 space-y-3 text-[15px] md:text-base text-gray-600 leading-relaxed">
+            <p>We'll email you to let you know. To accept your prize, just reply to that email within <b>24 hours</b>. Otherwise, another winner may be chosen.</p>
+            <p>Once you've accepted, you'll book an onboarding call with us. Your entry already tells us the program is a good fit for you. On the call, we'll check your goals match the ones you wrote in your entry, just to make sure that we're on the phone with the right person.</p>
+            <p>From there, we'll help you apply your scholarship credit to the program so you can get started.</p>
+          </div>
+        </div>
+        <div class="faq-item rounded-xl border border-gray-200 bg-white">
+          <button type="button" class="faq-btn w-full flex items-center justify-between gap-4 px-5 md:px-6 py-4 md:py-5 text-left" aria-expanded="false" onclick="toggleFaq(this)">
+            <span class="text-base md:text-lg font-semibold text-gray-900 leading-snug">How are the winners chosen?</span>
+            <svg class="faq-chevron w-5 h-5 text-brand flex-shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div class="faq-body hidden px-5 md:px-6 pb-5 -mt-1 space-y-3 text-[15px] md:text-base text-gray-600 leading-relaxed">
+            <p>Our coaching team reads every entry and picks the winners based on your answers.</p>
+          </div>
+        </div>
+        <div class="faq-item rounded-xl border border-gray-200 bg-white">
+          <button type="button" class="faq-btn w-full flex items-center justify-between gap-4 px-5 md:px-6 py-4 md:py-5 text-left" aria-expanded="false" onclick="toggleFaq(this)">
+            <span class="text-base md:text-lg font-semibold text-gray-900 leading-snug">What do the prizes include?</span>
+            <svg class="faq-chevron w-5 h-5 text-brand flex-shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div class="faq-body hidden px-5 md:px-6 pb-5 -mt-1 space-y-3 text-[15px] md:text-base text-gray-600 leading-relaxed">
+            <p><b>1st prize:</b> one full scholarship covering 3 months of our training program, valued at $1,000 USD.</p>
+            <p><b>2nd prize:</b> partial scholarships, each a $500 USD credit, giving 3 months of the program for $500 USD. There can be more than one 2nd prize winner.</p>
+            <p>Both include a custom ultimate-specific training program, monthly workout progressions, and regular feedback from our coaching team.</p>
+          </div>
+        </div>
+        <div class="faq-item rounded-xl border border-gray-200 bg-white">
+          <button type="button" class="faq-btn w-full flex items-center justify-between gap-4 px-5 md:px-6 py-4 md:py-5 text-left" aria-expanded="false" onclick="toggleFaq(this)">
+            <span class="text-base md:text-lg font-semibold text-gray-900 leading-snug">How does the referral bonus work?</span>
+            <svg class="faq-chevron w-5 h-5 text-brand flex-shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div class="faq-body hidden px-5 md:px-6 pb-5 -mt-1 space-y-3 text-[15px] md:text-base text-gray-600 leading-relaxed">
+            <p>After you enter, you'll get a personal link to share with a friend. If they enter through your link and get picked as a winner, you win the same prize they do: a full scholarship if they win 1st prize, or a partial scholarship if they win 2nd.</p>
+            <p>Only the link your friend actually entered through counts. As a winner, you'll still reply within 24 hours and book your onboarding call, the same as everyone else.</p>
+            <p>No one can win more than one prize. If you qualify twice (through your own entry and a referral, or two referrals), you get the higher prize.</p>
+          </div>
+        </div>
+        <div class="faq-item rounded-xl border border-gray-200 bg-white">
+          <button type="button" class="faq-btn w-full flex items-center justify-between gap-4 px-5 md:px-6 py-4 md:py-5 text-left" aria-expanded="false" onclick="toggleFaq(this)">
+            <span class="text-base md:text-lg font-semibold text-gray-900 leading-snug">Can I enter more than once?</span>
+            <svg class="faq-chevron w-5 h-5 text-brand flex-shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div class="faq-body hidden px-5 md:px-6 pb-5 -mt-1 space-y-3 text-[15px] md:text-base text-gray-600 leading-relaxed">
+            <p>No – it's one entry per person. If you've already entered, you're all set.</p>
+            <p>But if you want to increase your chances of winning, you can refer a friend using the personal link you'll get after entering. If they enter through your link and get picked as a winner, you win the same prize they do.</p>
+          </div>
+        </div>
+        <div class="faq-item rounded-xl border border-gray-200 bg-white">
+          <button type="button" class="faq-btn w-full flex items-center justify-between gap-4 px-5 md:px-6 py-4 md:py-5 text-left" aria-expanded="false" onclick="toggleFaq(this)">
+            <span class="text-base md:text-lg font-semibold text-gray-900 leading-snug">Do I need to be at a certain level to win?</span>
+            <svg class="faq-chevron w-5 h-5 text-brand flex-shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div class="faq-body hidden px-5 md:px-6 pb-5 -mt-1 space-y-3 text-[15px] md:text-base text-gray-600 leading-relaxed">
+            <p>No. The giveaway is open to anyone, of any skill level.</p>
+            <p>What matters more is whether we can help you. We'll read your answers and consider how well we can support you, and we'll only pick you if we're confident we can help you get closer to the goals you've set out to achieve.</p>
+          </div>
+        </div>
+        <div class="faq-item rounded-xl border border-gray-200 bg-white">
+          <button type="button" class="faq-btn w-full flex items-center justify-between gap-4 px-5 md:px-6 py-4 md:py-5 text-left" aria-expanded="false" onclick="toggleFaq(this)">
+            <span class="text-base md:text-lg font-semibold text-gray-900 leading-snug">What if I win but can't take up the prize?</span>
+            <svg class="faq-chevron w-5 h-5 text-brand flex-shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div class="faq-body hidden px-5 md:px-6 pb-5 -mt-1 space-y-3 text-[15px] md:text-base text-gray-600 leading-relaxed">
+            <p>Prizes can't be exchanged for cash, but if you win and don't wish to claim your prize, you can transfer it to a friend.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── TERMS ─── -->
+  <section class="border-t border-gray-200 py-12 md:py-16 px-6 bg-[#F9FAFB]">
+    <div class="max-w-3xl mx-auto rounded-2xl bg-white border border-gray-200 px-5 py-5 md:px-7 md:py-6">
+      <p class="text-sm font-bold text-gray-700 mb-2">Giveaway terms</p>
+      <ul class="list-disc pl-5 space-y-1 text-xs md:text-sm text-gray-500 leading-relaxed">
+        <li>Free to enter – no purchase necessary. One entry per person.</li>
+        <li>Open to anyone, of any skill level. Entries close at 9pm, 31 December 2026 (Sydney time, AEDT).</li>
+        <li>Winners are chosen by the Eric Deng Ultimate coaching team based on their entry answers.</li>
+        <li>1st prize: one scholarship covering 3 months of our training program, valued at $1,000 USD.</li>
+        <li>2nd prize: partial scholarship(s), each a $500 USD credit, giving 3 months of our training program for $500 USD. There can be more than one 2nd prize winner.</li>
+        <li>Winners will be contacted by email, and may also be contacted by phone or WhatsApp, before 6 January 2027. They must accept within 24 hours, otherwise another winner may be chosen.</li>
+        <li>To accept, winners reply to our email within 24 hours, then book an onboarding call where we confirm their goals match the ones in their entry, and help them apply their scholarship credit to the program.</li>
+        <li>Referral bonus: after entering, each entrant gets a personal referral link. If someone enters using your link and is selected as a winner, you also win the same prize they win, as long as you have entered yourself and meet the same conditions as every other winner. Only the person whose link was used for the entry counts as the referrer, and only one level of referral counts.</li>
+        <li>No one can win more than one prize. If you qualify for more than one (for example, through your own entry and a referral, or through two referrals), you receive the higher prize.</li>
+        <li>Prizes can't be exchanged for cash. If you win and don't wish to claim your prize, you can transfer it to a friend.</li>
+        <li>Promoted by Eric Deng Ultimate, ABN 96 557 220 824.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ─── MORE TESTIMONIALS ─── review screenshots in one simple column, copied from the apply page; white so the white screenshots blend in -->
+  <section class="border-t border-gray-200 py-16 md:py-20 px-6 bg-white">
+    <div class="max-w-[720px] mx-auto">
+      <h2 class="reveal text-3xl md:text-[2.75rem] font-semibold text-gray-900 leading-[1.1] tracking-tight text-center mb-10 md:mb-12">Testimonials</h2>
+      <div class="reveal space-y-4">
+        <img src="../apply/Testimonials%20UA/Mia.png" alt="Ultimate Academy review from Mia" loading="lazy" class="w-full h-auto rounded-2xl" />
+        <img src="../apply/Testimonials%20UA/Cedar.png" alt="Ultimate Academy review from Cedar" loading="lazy" class="w-full h-auto rounded-2xl" />
+        <img src="../apply/Testimonials%20UA/Kavika.png" alt="Ultimate Academy review from Kavika" loading="lazy" class="w-full h-auto rounded-2xl" />
+        <img src="../apply/Testimonials%20UA/Charlie.png" alt="Ultimate Academy review from Charlie" loading="lazy" class="w-full h-auto rounded-2xl" />
+        <img src="../apply/Testimonials%20UA/Lysander.png" alt="Ultimate Academy review from Lysander" loading="lazy" class="w-full h-auto rounded-2xl" />
+        <img src="../apply/Testimonials%20UA/Ryan%20Yap.png" alt="Ultimate Academy review from Ryan Yap" loading="lazy" class="w-full h-auto rounded-2xl" />
+        <img src="../apply/Testimonials%20UA/Kelvin.png" alt="Ultimate Academy review from Kelvin" loading="lazy" class="w-full h-auto rounded-2xl" />
+        <img src="../apply/Testimonials%20UA/Hannah%20Pilbeam.png" alt="Ultimate Academy review from Hannah Pilbeam" loading="lazy" class="w-full h-auto rounded-2xl" />
+        <img src="../apply/Testimonials%20UA/Mark%20Ashley.png" alt="Ultimate Academy review from Mark Ashley" loading="lazy" class="w-full h-auto rounded-2xl" />
+        <img src="../apply/Testimonials%20UA/Ryan%20Bills.png" alt="Ultimate Academy review from Ryan Bills" loading="lazy" class="w-full h-auto rounded-2xl" />
+        <img src="../apply/Testimonials%20UA/Lonnie.png" alt="Ultimate Academy review from Lonnie" loading="lazy" class="w-full h-auto rounded-2xl" />
+        <img src="../apply/Testimonials%20UA/Mike.png" alt="Ultimate Academy review from Mike" loading="lazy" class="w-full h-auto rounded-2xl" />
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── FOOTER ─── -->
+  <footer class="py-8 px-6 border-t border-gray-200">
+    <div class="max-w-5xl mx-auto flex items-center justify-center">
+      <p class="text-xs text-gray-400">© 2026 Eric Deng Ultimate. All rights reserved. · <a href="/privacy/" class="underline underline-offset-2 hover:text-gray-600">Privacy Policy</a></p>
+    </div>
+  </footer>
+
+  <script>
+    // ── Custom video players ───────────────────────────────────────
+    // Silent preview loop until played; then sound on at 1.7x (or the player's
+    // data-speed). While playing, a control bar appears on hover (or a tap on
+    // phones): progress/seek, play/pause, back 10s, volume, elapsed time, and a
+    // settings cog for speed (1 → 2x) and quality (Auto / 1080p / 720p / 480p).
+    // Tapping the video pauses it.
+    // A player with data-muted-autoplay instead plays muted on arrival behind a
+    // "Click to unmute" card; clicking it restarts the video with sound.
+    const VP_SPEEDS = [1, 1.2, 1.5, 1.7, 2], VP_START = 1.7;
+    // Each video has 1080p (name.mp4), 720p (name-720.mp4) and 480p (name-480.mp4) files.
+    const VP_QUALITIES = [1080, 720, 480];
+    // "Auto" starting quality from the connection (where the browser shares it) and screen size
+    const vpAutoQuality = () => {
+      const c = navigator.connection || {};
+      if (c.saveData || /(^|-)2g$/.test(c.effectiveType || '')) return 480;
+      if (c.effectiveType === '3g' || (c.downlink && c.downlink < 3)) return 720;
+      return window.innerWidth < 640 ? 720 : 1080;
+    };
+    const fmtTime = t => {
+      t = Math.max(0, Math.floor(t || 0));
+      const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), sec = String(t % 60).padStart(2, '0');
+      return h ? `${h}:${String(m).padStart(2, '0')}:${sec}` : `${m}:${sec}`;
+    };
+    document.querySelectorAll('.vp').forEach(vp => {
+      const $ = sel => vp.querySelector(sel);
+      const video = $('.vp-video'), overlay = $('.vp-overlay'), label = $('.vp-label'), unmuteBtn = $('.vp-unmute');
+      const cogBtn = $('.vp-cog'), menu = $('.vp-menu'), toggleBtn = $('.vp-toggle'), muteBtn = $('.vp-mute');
+      const progress = $('.vp-progress'), played = $('.vp-played'), timeNow = $('.vp-time-now');
+      let preview = $('.vp-preview'), rate = parseFloat(vp.dataset.speed) || VP_START;
+      let started = false, unavailable = false, mutedMode = false, watching = false;
+
+      // Quality: Auto picks a starting file and steps down a level if the video keeps stalling
+      const base = vp.dataset.src.replace(/\.mp4$/, '');
+      const fileFor = q => q === 1080 ? base + '.mp4' : `${base}-${q}.mp4`;
+      let autoQuality = true, quality = vpAutoQuality(), switching = false;
+      video.src = fileFor(quality);
+      const applyRate = () => { video.defaultPlaybackRate = rate; video.playbackRate = rate; drawMenu(); };
+
+      // Swap to another file, keeping the place, speed, volume and play/pause state
+      const setQuality = q => {
+        if (q === quality) { drawMenu(); return; }
+        const t = video.currentTime, wasPlaying = !video.paused && !video.ended;
+        quality = q; switching = true;
+        video.src = fileFor(q);
+        video.addEventListener('loadedmetadata', () => {
+          if (t) video.currentTime = t;
+          applyRate();
+          switching = false;
+          if (wasPlaying) video.play().catch(() => {});
+        }, { once: true });
+        drawMenu();
+      };
+      let stallTimer = null;
+      video.addEventListener('waiting', () => {
+        if (!autoQuality || !watching || video.paused) return;
+        clearTimeout(stallTimer);
+        stallTimer = setTimeout(() => {
+          const lower = VP_QUALITIES[VP_QUALITIES.indexOf(quality) + 1];
+          if (lower && video.readyState < 3 && !video.paused) setQuality(lower);
+        }, 4000);
+      });
+      video.addEventListener('playing', () => clearTimeout(stallTimer));
+
+      // Settings menu: main page (Quality / Speed rows) → sub-page list with a tick on the current choice
+      let menuPage = 'main';
+      const ICONS = {
+        quality: '<svg class="w-4 h-4 flex-shrink-0 text-white/80" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>',
+        speed: '<svg class="w-4 h-4 flex-shrink-0 text-white/80" fill="currentColor" viewBox="0 0 24 24"><path d="M4 6.5v11l8-5.5-8-5.5zm8 0v11l8-5.5-8-5.5z"/></svg>',
+        chevron: '<svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>',
+        back: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7"/></svg>',
+        check: '<svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>',
+      };
+      const speedName = r => r === 1 ? 'Normal' : r + 'x';
+      const qualityName = () => autoQuality ? 'Auto' : quality + 'p';
+      const btn = (html, cls, onPick, attrs = {}) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = cls; b.innerHTML = html;
+        Object.entries(attrs).forEach(([k, v]) => b.setAttribute(k, v));
+        b.addEventListener('click', e => { e.stopPropagation(); onPick(); showUI(); });
+        return b;
+      };
+      function drawMenu() {
+        const items = [];
+        if (menuPage === 'main') {
+          items.push(btn(`${ICONS.quality}<span class="flex-1">Quality</span><span class="text-white/70 text-[13px]">${qualityName()}</span>${ICONS.chevron}`, 'vp-row', () => { menuPage = 'quality'; drawMenu(); }));
+          items.push(btn(`${ICONS.speed}<span class="flex-1">Speed</span><span class="text-white/70 text-[13px]">${speedName(rate)}</span>${ICONS.chevron}`, 'vp-row', () => { menuPage = 'speed'; drawMenu(); }));
+        } else {
+          const head = document.createElement('div');
+          head.className = 'vp-menu-head';
+          head.append(btn(ICONS.back, 'w-7 h-7 flex items-center justify-center rounded-full hover:bg-white/15', () => { menuPage = 'main'; drawMenu(); }, { 'aria-label': 'Back' }));
+          const title = document.createElement('span');
+          title.className = 'flex-1 text-center pr-7';
+          title.textContent = menuPage === 'quality' ? 'Quality' : 'Speed';
+          head.append(title);
+          items.push(head);
+          const option = (text, on, pick) => items.push(btn(`<span class="flex-1">${text}</span>${on ? ICONS.check : ''}`, 'vp-row', pick, { role: 'menuitemradio', 'aria-checked': on }));
+          if (menuPage === 'quality') {
+            option(autoQuality ? `Auto <span class="text-white/50 text-xs">(${quality}p)</span>` : 'Auto', autoQuality, () => { autoQuality = true; setQuality(vpAutoQuality()); });
+            VP_QUALITIES.forEach(q => option(q + 'p', !autoQuality && q === quality, () => { autoQuality = false; setQuality(q); }));
+          } else {
+            VP_SPEEDS.forEach(r => option(speedName(r), r === rate, () => { rate = r; applyRate(); }));
+          }
+        }
+        menu.replaceChildren(...items);
+        // Keep the menu inside the video on short (phone) screens; it scrolls if needed
+        menu.style.maxHeight = Math.max(120, vp.getBoundingClientRect().height - 72) + 'px';
+      }
+      applyRate();
+      const setMenu = open => {
+        if (open) { menuPage = 'main'; drawMenu(); }
+        vp.classList.toggle('vp-menu-open', open);
+        menu.classList.toggle('hidden', !open);
+        cogBtn.setAttribute('aria-expanded', open);
+      };
+
+      // ── Show the control bar while hovered / just tapped (only once really watching) ──
+      let hideTimer = null;
+      const showUI = (ms = 2500) => {
+        if (!watching) return;
+        vp.classList.add('vp-active');
+        clearTimeout(hideTimer);
+        if (!video.paused && !vp.classList.contains('vp-menu-open')) hideTimer = setTimeout(hideUI, ms);
+      };
+      const hideUI = () => {
+        clearTimeout(hideTimer); vp.classList.remove('vp-active');
+        const vb = vp.querySelector('.vp-vol-open'); if (vb) vb.classList.remove('vp-vol-open');
+        setMenu(false);
+      };
+      vp.addEventListener('mousemove', () => showUI());
+      vp.addEventListener('mouseleave', () => { if (!progress.classList.contains('dragging')) hideUI(); });
+      vp.querySelectorAll('.vp-ui button').forEach(b => b.addEventListener('focus', () => showUI(4000)));
+      let lastPointer = 'mouse';
+      vp.addEventListener('pointerdown', e => { lastPointer = e.pointerType; }, true);
+
+      const showOverlay = (text, replay) => {
+        if (label) label.textContent = text;   // the testimonials player has no label
+        $('.vp-icon-play').classList.toggle('hidden', !!replay);
+        $('.vp-icon-replay').classList.toggle('hidden', !replay);
+        overlay.classList.remove('hidden');
+      };
+      video.addEventListener('error', () => {
+        unavailable = true; mutedMode = false; watching = false; hideUI();
+        if (unmuteBtn) unmuteBtn.classList.add('hidden');
+        showOverlay('Video coming soon');
+        overlay.disabled = true;
+        overlay.classList.replace('cursor-pointer', 'cursor-default');
+        overlay.querySelectorAll('.play-ring, .play-btn').forEach(el => el.style.animation = 'none');
+      });
+      overlay.addEventListener('click', () => {
+        if (unavailable) return;
+        if (video.ended) video.currentTime = 0;
+        applyRate();
+        video.play().catch(() => {});
+      });
+      // Tap the picture: on a phone the first tap just brings up the controls; otherwise pause
+      video.addEventListener('click', () => {
+        if (video.paused) return;
+        if (lastPointer === 'touch' && !vp.classList.contains('vp-active')) { showUI(3000); return; }
+        video.pause();
+      });
+
+      // Start watching with sound
+      const startWatching = () => {
+        watching = true;
+        document.querySelectorAll('.vp-video').forEach(v => { if (v !== video && !v.paused) v.pause(); });
+        if (preview) { preview.pause(); preview.remove(); preview = null; }
+        overlay.classList.add('hidden');
+        showUI();
+        if (!started) { started = true; gtag('event', 'video_play', { event_category: 'giveaway_2027', video: vp.dataset.src }); }
+      };
+
+      // Muted autoplay on arrival
+      if ('mutedAutoplay' in vp.dataset && unmuteBtn) {
+        mutedMode = true;
+        video.muted = true;
+        video.loop = true;
+        overlay.classList.add('hidden');
+        unmuteBtn.classList.remove('hidden');
+        video.play().catch(() => {
+          // Autoplay blocked (e.g. iPhone low power mode): fall back to the normal play button
+          mutedMode = false; video.muted = false; video.loop = false;
+          unmuteBtn.classList.add('hidden');
+          if (!unavailable) showOverlay('Click to watch');
+        });
+        unmuteBtn.addEventListener('click', () => {
+          mutedMode = false;
+          unmuteBtn.classList.add('hidden');
+          video.loop = false;
+          video.muted = false;
+          video.currentTime = 0;
+          applyRate();
+          video.play().catch(() => showOverlay('Click to watch'));
+          startWatching();
+        });
+      }
+
+      video.addEventListener('play', () => {
+        syncToggle();
+        if (mutedMode) return;   // the silent background loop doesn't count as watching
+        applyRate();
+        startWatching();
+      });
+      video.addEventListener('pause', () => {
+        syncToggle();
+        if (mutedMode || video.ended || switching) return;
+        hideUI();
+        showOverlay('Click to resume');
+      });
+      video.addEventListener('ended', () => { watching = false; hideUI(); showOverlay('Watch again', true); });
+
+      // ── Bar buttons ──
+      const stop = fn => e => { e.stopPropagation(); fn(e); showUI(); };
+      const syncToggle = () => {
+        $('.vp-ico-pause').classList.toggle('hidden', video.paused);
+        $('.vp-ico-play').classList.toggle('hidden', !video.paused);
+        toggleBtn.setAttribute('aria-label', video.paused ? 'Play' : 'Pause');
+      };
+      toggleBtn.addEventListener('click', stop(() => { video.paused ? video.play().catch(() => {}) : video.pause(); }));
+      $('.vp-back').addEventListener('click', stop(() => { video.currentTime = Math.max(0, video.currentTime - 10); }));
+      // Speaker: opens/closes the volume slider. Volume 0 = muted icon.
+      const volSlider = $('.vp-vol'), volBox = muteBtn.parentElement;
+      const syncMute = () => {
+        const silent = video.muted || video.volume === 0;
+        $('.vp-ico-vol').classList.toggle('hidden', silent);
+        $('.vp-ico-muted').classList.toggle('hidden', !silent);
+        const level = video.muted ? 0 : video.volume;
+        volSlider.value = level;
+        volSlider.style.setProperty('--vol', (level * 100) + '%');
+      };
+      muteBtn.addEventListener('click', stop(() => {
+        const open = !volBox.classList.contains('vp-vol-open');
+        volBox.classList.toggle('vp-vol-open', open);
+        muteBtn.setAttribute('aria-expanded', open);
+      }));
+      volSlider.addEventListener('input', e => {
+        e.stopPropagation();
+        video.volume = parseFloat(volSlider.value);
+        video.muted = video.volume === 0;
+        showUI(4000);
+      });
+      volSlider.addEventListener('click', e => e.stopPropagation());
+      volSlider.addEventListener('pointerdown', e => e.stopPropagation());
+      video.addEventListener('volumechange', syncMute);
+      cogBtn.addEventListener('click', stop(() => setMenu(!vp.classList.contains('vp-menu-open'))));
+      menu.addEventListener('click', e => e.stopPropagation());
+      menu.addEventListener('pointerdown', e => e.stopPropagation());
+      // Clicking anywhere else closes the menu
+      document.addEventListener('pointerdown', e => { if (!menu.contains(e.target) && !cogBtn.contains(e.target)) setMenu(false); });
+
+      // ── Progress, time and seeking ──
+      const drawProgress = () => {
+        const d = video.duration || 0, pct = d ? (video.currentTime / d) * 100 : 0;
+        played.style.width = pct + '%';
+        timeNow.textContent = fmtTime(video.currentTime);
+      };
+      ['timeupdate', 'loadedmetadata', 'seeked'].forEach(ev => video.addEventListener(ev, drawProgress));
+      const seekTo = e => {
+        const r = progress.getBoundingClientRect();
+        const pct = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+        if (video.duration) { video.currentTime = pct * video.duration; drawProgress(); }
+      };
+      progress.addEventListener('pointerdown', e => {
+        e.stopPropagation();
+        progress.classList.add('dragging');
+        progress.setPointerCapture(e.pointerId);
+        seekTo(e); showUI(4000);
+      });
+      progress.addEventListener('pointermove', e => { if (progress.classList.contains('dragging')) { seekTo(e); showUI(4000); } });
+      const endDrag = () => progress.classList.remove('dragging');
+      progress.addEventListener('pointerup', endDrag);
+      progress.addEventListener('pointercancel', endDrag);
+      progress.addEventListener('click', e => e.stopPropagation());
+      progress.addEventListener('keydown', e => {
+        if (e.key === 'ArrowRight') video.currentTime = Math.min(video.duration || 0, video.currentTime + 5);
+        else if (e.key === 'ArrowLeft') video.currentTime = Math.max(0, video.currentTime - 5);
+        else return;
+        e.preventDefault(); showUI();
+      });
+      syncToggle(); syncMute(); drawProgress();
+    });
+
+    // ── Scroll reveal ──
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) { entry.target.classList.add('visible'); observer.unobserve(entry.target); }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal, .reveal-scale').forEach(el => observer.observe(el));
+
+    // ── Countdown to entries closing (only shown once GIVEAWAY.entriesClose is set) ──
+    (function () {
+      const target = Date.parse(GIVEAWAY.entriesClose);
+      if (!target) return;
+      document.getElementById('countdown-bar').hidden = false;
+      const box = document.getElementById('countdown');
+      const el = k => box.querySelector('[data-cd="' + k + '"]');
+      const pad = n => String(n).padStart(2, '0');
+      function tick() {
+        let s = Math.max(0, Math.floor((target - Date.now()) / 1000));
+        el('days').textContent = pad(Math.floor(s / 86400)); s %= 86400;
+        el('hrs').textContent = pad(Math.floor(s / 3600)); s %= 3600;
+        el('mins').textContent = pad(Math.floor(s / 60));
+        el('secs').textContent = pad(s % 60);
+      }
+      tick();
+      setInterval(tick, 1000);
+    })();
+
+    // ── Entry form: check every field, save to the Google Sheet, then go to the thank-you page ──
+    // Same Google Apps Script web app as the other pages (google-apps-script.gs, type 'giveaway_entry');
+    // it writes a "Giveaway Entries" sheet row, emails Eric and adds the person to MailerLite.
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzGiqtpyzwuGiSK6-sMj90KntvIhB-bPlCvk90JY0OSURcykjVaqBptHOul_pYzkz_T/exec';
+
+    // ── Referral bonus ── if someone enters through a friend's link (?ref=CODE) and wins, the friend wins the same prize.
+    // The code is remembered on this device so it still counts if they come back later to enter.
+    const REF_OK = /^[A-Z0-9-]{3,24}$/;
+    function storeGet(k) { try { return localStorage.getItem(k) || ''; } catch (_) { return ''; } }
+    function storeSet(k, v) { try { localStorage.setItem(k, v); } catch (_) {} }
+    (function () {
+      const ref = (new URLSearchParams(location.search).get('ref') || '').toUpperCase();
+      if (REF_OK.test(ref)) storeSet('gw_referred_by', ref);
+    })();
+    function makeReferralCode(firstName) {
+      const name = (firstName || '').normalize('NFD').replace(/[^A-Za-z]/g, '').toUpperCase().slice(0, 8) || 'FRIEND';
+      const chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // no look-alikes (0/O, 1/I/L)
+      let tail = '';
+      const rnd = new Uint32Array(5); crypto.getRandomValues(rnd);
+      rnd.forEach(n => tail += chars[n % chars.length]);
+      return name + '-' + tail;
+    }
+
+    // ── Country code picker: show just "AU +61" in the box; guess the country from the device's time zone ──
+    const dial = document.getElementById('dial');
+    const dialShow = document.getElementById('dial-show');
+    // Picking a code moves straight on to typing the number
+    dial.addEventListener('change', () => form.phoneNumber.focus());
+    function ok_phone_ready(d) { return d.phoneCountry && d.phoneNumber && d.phoneNumber.replace(/\D/g, '').length >= 5; }
+    function showDial() {
+      const opt = dial.options[dial.selectedIndex];
+      if (!opt || !opt.value) return;
+      dialShow.textContent = opt.dataset.dial;
+      dialShow.classList.replace('text-gray-400', 'text-gray-800');
+      const img = document.getElementById('dial-flag');
+      img.src = 'flags/' + opt.value.toLowerCase() + '.png';
+      img.classList.remove('hidden');
+    }
+    dial.addEventListener('change', showDial);
+    (function guessDial() {
+      let tz = '';
+      try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (_) {}
+      const guess = /^Australia\//.test(tz) ? 'AU' : tz === 'Pacific/Auckland' ? 'NZ' : tz === 'Europe/London' ? 'GB'
+        : /^America\/(Toronto|Vancouver|Edmonton|Winnipeg|Halifax|Regina|St_Johns|Montreal)/.test(tz) ? 'CA'
+        : /^(America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Detroit|Boise|Indiana|Kentucky)|Pacific\/Honolulu)/.test(tz) ? 'US' : '';
+      if (!guess) return;
+      const opt = dial.querySelector('optgroup option[value="' + guess + '"]');
+      if (opt) { opt.selected = true; showDial(); }
+    })();
+
+    // FAQ accordion (same as the thank-you page): each item opens independently
+    function toggleFaq(btn) {
+      const body = btn.nextElementSibling;
+      const open = body.classList.contains('hidden');
+      body.classList.toggle('hidden', !open);
+      body.classList.remove('faq-body-visible');
+      if (open) requestAnimationFrame(() => body.classList.add('faq-body-visible'));
+      btn.querySelector('.faq-chevron').style.transform = open ? 'rotate(180deg)' : '';
+      btn.setAttribute('aria-expanded', open);
+    }
+
+    const form = document.getElementById('entry-form');
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const formError = document.getElementById('form-error');
+      const sendError = document.getElementById('send-error');
+      sendError.hidden = true;
+      const data = Object.fromEntries(new FormData(form).entries());
+      Object.keys(data).forEach(k => data[k] = String(data[k]).trim());
+      // Full number for the sheet, e.g. "+61 412 345 678". A local leading 0 is dropped (except Italy/Vatican, where it's part of the number).
+      if (ok_phone_ready(data)) {
+        const opt = dial.options[dial.selectedIndex];
+        const code = opt.dataset.dial;
+        let num = data.phoneNumber.replace(/^\+\d+\s*/, '');
+        if (code !== '+39') num = num.replace(/^0/, '');
+        data.phone = code + ' ' + num;
+        data.phoneCountry = opt.dataset.name;
+      }
+      delete data.phoneNumber;
+      const ok = form.checkValidity() && data.firstName && data.lastName && data.email && data.phone && data.situation && data.why;
+      formError.hidden = !!ok;
+      if (!ok) { form.reportValidity(); return; }
+
+      const referralCode = makeReferralCode(data.firstName);
+      const referredBy = REF_OK.test(storeGet('gw_referred_by')) ? storeGet('gw_referred_by') : '';
+
+      const btn = form.querySelector('button[type="submit"]');
+      btn.disabled = true; btn.textContent = 'Sending your entry…';
+      try {
+        await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          body: new URLSearchParams({
+            type: 'giveaway_entry',
+            timestamp: new Date().toISOString(),
+            source: 'eric-deng-ultimate.com/giveaway',
+            ...data,
+            referralCode,
+            referredBy,
+          }),
+        });
+        gtag('event', 'giveaway_entry', { event_category: 'giveaway_2027', referred: referredBy ? 'yes' : 'no' });
+        storeSet('gw_my_code', referralCode);
+        storeSet('gw_my_name', data.firstName.slice(0, 40));
+        window.location.href = 'thank-you/?name=' + encodeURIComponent(data.firstName) + '&code=' + encodeURIComponent(referralCode);
+      } catch (_) {
+        btn.disabled = false; btn.textContent = 'Enter the giveaway →';
+        sendError.hidden = false;
+      }
+    });
+  </script>
+</body>
+</html>

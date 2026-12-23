@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Entry Received | Eric Deng Ultimate</title>
+  <!-- After-entry page: keep it out of search results -->
+  <meta name="robots" content="noindex, nofollow" />
+  <!-- Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-PK7BFTYPJZ"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-PK7BFTYPJZ');
+  </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Montserrat', 'ui-sans-serif', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: '#0A5CFF',
+            'brand-dark': '#0848CC',
+            'brand-light': '#EAF1FF',
+          },
+        },
+      },
+    }
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    /* Land on the entry form with room for the sticky top bar above it */
+    #enter { scroll-margin-top: 72px; }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    .reveal-scale {
+      opacity: 0;
+      transform: scale(0.96) translateY(16px);
+      transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal-scale.visible { opacity: 1; transform: scale(1) translateY(0); }
+
+    /* Qualification flow step transitions */
+    .qf-fade-out {
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+    .qf-fade-in {
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    .qf-fade-in-active { opacity: 1; transform: translateY(0); }
+
+    .qf-input, .qf-select, .lite-input {
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .qf-input:focus, .lite-input:focus {
+      border-color: #0A5CFF;
+      box-shadow: 0 0 0 3px rgba(10,92,255,0.15);
+    }
+    .qf-select:focus {
+      border-color: #D1D5DB;
+    }
+
+    /* ── Custom video player (same as the apply page) ── */
+    @keyframes play-pulse { 0% { transform: scale(1); opacity: 0.55; } 100% { transform: scale(1.7); opacity: 0; } }
+    .play-ring { animation: play-pulse 1.8s cubic-bezier(0.2, 0.6, 0.3, 1) infinite; }
+    .play-ring.delay { animation-delay: 0.9s; }
+    @keyframes play-bob { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+    .play-btn { animation: play-bob 1.8s ease-in-out infinite; }
+    /* Softer version for the testimonials video: smaller, fainter ring and a gentler bob */
+    @keyframes play-pulse-soft { 0% { transform: scale(1); opacity: 0.3; } 100% { transform: scale(1.35); opacity: 0; } }
+    @keyframes play-bob-soft { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.025); } }
+    .vp-subtle .play-ring { animation: play-pulse-soft 2.4s ease-out infinite; }
+    .vp-subtle .play-ring.delay { display: none; }
+    .vp-subtle .play-btn { animation: play-bob-soft 2.4s ease-in-out infinite; }
+    .vp-overlay:hover .play-btn { animation-play-state: paused; transform: scale(1.1); }
+    @media (prefers-reduced-motion: reduce) { .play-ring, .play-btn, .vp-subtle .play-ring, .vp-subtle .play-btn { animation: none; } }
+    /* "Click to unmute" card: the card itself stays still; every few seconds a soft
+       white ring pulses out from its edge. Speaker waves fade in turn. */
+    .unmute-card { position: relative; border: 2px solid rgba(255,255,255,0.3); }
+    .unmute-card::after { content: ""; position: absolute; inset: -2px; border-radius: inherit; border: 2px solid rgba(255,255,255,0.6);
+                          animation: unmute-ring 3.5s ease-out infinite; pointer-events: none; }
+    @keyframes unmute-ring { 0% { transform: scale(1); opacity: 0.8; } 35% { transform: scale(1.12, 1.25); opacity: 0; } 100% { transform: scale(1.12, 1.25); opacity: 0; } }
+    .vp-unmute:hover .unmute-card { background-color: rgba(10,92,255,0.42); }
+    @keyframes wave-blink { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+    .wave { animation: wave-blink 1.4s ease-in-out infinite; }
+    .wave-2 { animation-delay: 0.35s; }
+    @media (prefers-reduced-motion: reduce) { .unmute-card::after, .wave { animation: none; } }
+    .vp-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 14px; font-size: 14px; text-align: left; transition: background-color 0.15s ease; }
+    .vp-row:hover, .vp-row:focus-visible { background: rgba(255,255,255,0.12); outline: none; }
+    .vp-row[aria-checked="true"] { background: rgba(255,255,255,0.1); }
+    .vp-menu-head { display: flex; align-items: center; padding: 9px 10px; font-size: 14px; font-weight: 600; border-bottom: 1px solid rgba(255,255,255,0.15); }
+    .vp-menu-open .vp-cog svg { transform: rotate(60deg); }
+    .vp-ui { opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
+    .vp.vp-active .vp-ui { opacity: 1; pointer-events: auto; }
+    .vp-progress:hover .vp-track, .vp-progress.dragging .vp-track { height: 6px; }   /* line thickens slightly when you go to grab it */
+    /* Volume slider (opens when the speaker is clicked) */
+    .vp-vol-wrap { width: 0; opacity: 0; overflow: hidden; transition: width 0.2s ease, opacity 0.2s ease; }
+    .vp-vol-open .vp-vol-wrap { width: 72px; opacity: 1; }
+    .vp-vol { -webkit-appearance: none; appearance: none; width: 64px; height: 4px; border-radius: 9999px; cursor: pointer;
+              background: linear-gradient(to right, #fff var(--vol, 100%), rgba(255,255,255,0.3) var(--vol, 100%)); }
+    .vp-vol::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; border-radius: 9999px; background: #fff; }
+    .vp-vol::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 9999px; background: #fff; }
+
+    .faq-body {
+      opacity: 0;
+      transition: opacity 0.18s ease;
+    }
+    .faq-body.faq-body-visible { opacity: 1; }
+
+    .faq-body { opacity: 0; transition: opacity 0.18s ease; }
+    .faq-body.faq-body-visible { opacity: 1; }
+  </style>
+</head>
+<body class="bg-white text-gray-900 font-sans antialiased">
+
+  <!-- ─── HERO ─── white, same type as the apply page, then the confirmation video -->
+  <section class="relative text-center bg-white pt-10 md:pt-14 pb-16 md:pb-20 px-6">
+    <div class="max-w-4xl mx-auto mb-7 md:mb-8">
+      <h1 class="reveal text-[2.3rem] leading-[1.05] sm:text-[3.4rem] md:text-[4.1rem] font-extrabold tracking-[-0.035em] text-brand" style="transition-delay:0.08s">
+        Your entry is in!
+      </h1>
+      <p id="hero-sub" class="reveal mt-3 md:mt-4 text-[1.3rem] sm:text-[1.7rem] md:text-[2.1rem] font-extrabold text-gray-900 leading-tight tracking-[-0.03em]" style="transition-delay:0.14s">
+        Thanks for entering - watch this quick video.
+      </p>
+    </div>
+
+    <div class="reveal-scale relative z-10 mx-auto" style="transition-delay:0.2s; max-width: 40rem;">
+      <div class="rounded-lg overflow-hidden shadow-xl">
+        <!-- Custom video player (same as the apply page). PLACEHOLDER: shows "Video coming soon" until the confirmation video is added -
+             put confirmation.mp4 + confirmation-720.mp4 + confirmation-480.mp4 in this folder (and add data-poster/poster if you have one) -->
+        <div class="vp relative overflow-hidden bg-black select-none" data-src="confirmation.mp4" data-speed="1">
+          <div class="vp-box relative w-full" style="padding-top: 56.25%;">
+            <video class="vp-video absolute inset-0 w-full h-full object-cover" playsinline preload="metadata"></video>
+            <!-- Shown while the video plays muted -->
+            <button type="button" aria-label="Unmute and watch from the start" class="vp-unmute hidden absolute inset-0 w-full h-full flex items-center justify-center p-4 cursor-pointer">
+              <span class="unmute-card flex flex-col items-center gap-2 sm:gap-3 px-6 py-7 sm:px-10 sm:py-[46px] md:py-[50px] rounded-2xl bg-[#0A5CFF]/30 text-white shadow-xl">
+                <svg class="w-9 h-9 sm:w-12 sm:h-12" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3z"/>
+                  <path class="wave wave-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15.5 9.5a3.5 3.5 0 010 5"/>
+                  <path class="wave wave-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M18 7a7 7 0 010 10"/>
+                </svg>
+                <span class="text-base sm:text-xl md:text-2xl font-extrabold leading-tight text-center" style="text-shadow:0 1px 6px rgba(0,0,0,0.45)">Your video is playing<br />Click to unmute</span>
+              </span>
+            </button>
+            <button type="button" aria-label="Play video" class="vp-overlay absolute inset-0 w-full h-full flex items-center justify-center bg-black/35 hover:bg-black/25 transition-colors cursor-pointer">
+              <span class="relative flex items-center justify-center w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24">
+                <span class="play-ring absolute inset-0 rounded-full bg-brand"></span>
+                <span class="play-ring delay absolute inset-0 rounded-full bg-brand"></span>
+                <span class="play-btn relative flex items-center justify-center w-full h-full rounded-full bg-brand shadow-2xl transition-transform">
+                  <svg class="vp-icon-play w-7 h-7 sm:w-9 sm:h-9 md:w-10 md:h-10 text-white" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 001.52.85l10.98-6.86a1 1 0 000-1.7L9.52 4.29A1 1 0 008 5.14z"/></svg>
+                  <svg class="vp-icon-replay hidden w-7 h-7 sm:w-9 sm:h-9 md:w-10 md:h-10 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M5.1 15a7 7 0 101.6-7.3L4 9"/></svg>
+                </span>
+                <span class="vp-label absolute top-full left-1/2 -translate-x-1/2 mt-3 sm:mt-6 whitespace-nowrap px-3 sm:px-4 py-1 sm:py-1.5 rounded-full bg-black/55 text-white text-xs sm:text-sm md:text-base font-bold tracking-wide">Click to watch</span>
+              </span>
+            </button>
+            <!-- Playing controls: appear while the pointer is over the video (or after a tap on phones) -->
+            <div class="vp-ui absolute inset-x-0 bottom-0 px-3 pb-3 pt-12 bg-gradient-to-t from-black/60 via-black/20 to-transparent">
+              <!-- Progress line: click or drag to jump -->
+              <div class="vp-progress relative py-2 mb-1.5 cursor-pointer touch-none" role="slider" aria-label="Seek" tabindex="0">
+                <div class="vp-track relative h-1 rounded-full bg-white/30 transition-[height] duration-150">
+                  <div class="vp-played absolute inset-y-0 left-0 rounded-full bg-white" style="width:0%"></div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 sm:gap-2">
+                <button type="button" aria-label="Pause" class="vp-toggle flex-shrink-0 h-9 w-10 sm:w-11 flex items-center justify-center rounded-full bg-black/50 hover:bg-black/70 text-white transition-colors">
+                  <svg class="vp-ico-pause w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+                  <svg class="vp-ico-play hidden w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 001.52.85l10.98-6.86a1 1 0 000-1.7L9.52 4.29A1 1 0 008 5.14z"/></svg>
+                </button>
+                <div class="flex-shrink-0 h-9 flex items-center gap-0.5 sm:gap-1 pl-1 pr-3 rounded-full bg-black/50 text-white">
+                  <button type="button" aria-label="Back 10 seconds" class="vp-back h-8 w-8 flex items-center justify-center rounded-full hover:bg-white/15 transition-colors">
+                    <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M4.6 9A8 8 0 1112 20"/><text x="12.2" y="15.2" font-size="7" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">10</text></svg>
+                  </button>
+                  <button type="button" aria-label="Volume" aria-expanded="false" class="vp-mute h-8 w-8 flex items-center justify-center rounded-full hover:bg-white/15 transition-colors">
+                    <svg class="vp-ico-vol w-[18px] h-[18px]" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15.5 9.5a3.5 3.5 0 010 5M18 7a7 7 0 010 10"/></svg>
+                    <svg class="vp-ico-muted hidden w-[18px] h-[18px]" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16 9l5 6M21 9l-5 6"/></svg>
+                  </button>
+                  <span class="vp-vol-wrap flex items-center"><input type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume level" class="vp-vol" /></span>
+                  <span class="vp-time-now text-xs sm:text-sm font-semibold tabular-nums whitespace-nowrap">0:00</span>
+                </div>
+                <div class="ml-auto flex flex-shrink-0 items-center gap-1.5 sm:gap-2">
+                  <div class="relative">
+                    <button type="button" aria-label="Settings" aria-expanded="false" class="vp-cog h-9 w-9 flex items-center justify-center rounded-full bg-black/50 hover:bg-black/70 text-white transition-colors">
+                      <svg class="w-[18px] h-[18px] transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M10.3 4.3c.4-1.8 3-1.8 3.4 0a1.7 1.7 0 002.6 1.1c1.5-1 3.4.9 2.4 2.4a1.7 1.7 0 001.1 2.6c1.8.4 1.8 3 0 3.4a1.7 1.7 0 00-1.1 2.6c1 1.5-.9 3.4-2.4 2.4a1.7 1.7 0 00-2.6 1.1c-.4 1.8-3 1.8-3.4 0a1.7 1.7 0 00-2.6-1.1c-1.5 1-3.4-.9-2.4-2.4a1.7 1.7 0 00-1.1-2.6c-1.8-.4-1.8-3 0-3.4a1.7 1.7 0 001.1-2.6c-1-1.5.9-3.4 2.4-2.4a1.7 1.7 0 002.6-1.1z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                    <!-- Settings menu: speed + quality -->
+                    <div class="vp-menu hidden absolute bottom-full right-0 mb-2 w-[230px] rounded-xl bg-black/75 text-white shadow-xl overflow-y-auto overscroll-contain" role="menu" aria-label="Video settings"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── REFERRAL BONUS ─── personal link; hidden if we don't know this person's code -->
+  <section id="referral" class="border-t border-gray-200 py-16 md:py-20 px-6 bg-[#F9FAFB]" hidden>
+    <div class="max-w-3xl mx-auto">
+      <h2 class="reveal text-3xl md:text-[2.75rem] font-semibold text-gray-900 leading-[1.1] tracking-tight">Refer a friend. If they win, you win too.</h2>
+      <div class="reveal mt-6 space-y-3.5 text-base md:text-lg text-gray-600 leading-relaxed">
+        <p>Know a teammate who'd love this? Send them your personal link below.</p>
+        <p>If they enter through your link and get picked as a winner, <b class="text-gray-900">you'll win the same prize they do</b>.</p>
+      </div>
+      <div class="reveal mt-8">
+        <label for="ref-link" class="block text-base font-bold text-gray-900 mb-3">Your personal link</label>
+        <div class="flex flex-col sm:flex-row gap-3">
+          <input id="ref-link" type="text" readonly class="min-w-0 flex-1 border-2 border-gray-200 rounded-xl px-5 py-4 text-base md:text-lg font-medium text-gray-800 bg-white focus:outline-none focus:border-brand" />
+          <button id="ref-copy" type="button" class="flex-shrink-0 bg-brand text-white font-bold px-8 py-4 rounded-xl hover:bg-brand-dark transition-colors text-lg shadow-sm">Copy link</button>
+        </div>
+        <button id="ref-share" type="button" class="hidden mt-3 text-brand font-semibold underline underline-offset-4 hover:text-brand-dark">Share with a friend</button>
+        <p class="mt-4 text-sm text-gray-500 leading-relaxed">They need to enter through your link for it to count. You'll still accept and book your onboarding call like every winner, and no one can win more than one prize.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── WHAT HAPPENS NEXT ─── plain numbered steps, no card -->
+  <section class="border-t border-gray-200 py-16 md:py-20 px-6 bg-white">
+    <div class="max-w-3xl mx-auto">
+      <h2 class="reveal text-3xl md:text-[2.75rem] font-semibold text-gray-900 leading-[1.1] tracking-tight mb-10 md:mb-12">What happens next</h2>
+      <ol class="reveal space-y-8 md:space-y-10">
+        <li class="grid grid-cols-[2.75rem_1fr] gap-x-4 md:gap-x-5">
+          <div class="w-11 h-11 rounded-full bg-brand text-white text-lg font-bold flex items-center justify-center">1</div>
+          <div class="pt-1.5">
+            <p class="text-lg md:text-xl font-semibold text-gray-900">We review every entry</p>
+            <p class="mt-1.5 text-base md:text-lg text-gray-600 leading-relaxed">Entries close at <b class="text-gray-900">9pm, 31 December 2026</b> (Sydney time). After that, our team reads every answer and picks the winners.</p>
+          </div>
+        </li>
+        <li class="grid grid-cols-[2.75rem_1fr] gap-x-4 md:gap-x-5">
+          <div class="w-11 h-11 rounded-full bg-brand text-white text-lg font-bold flex items-center justify-center">2</div>
+          <div class="pt-1.5">
+            <p class="text-lg md:text-xl font-semibold text-gray-900">Winners are emailed</p>
+            <p class="mt-1.5 text-base md:text-lg text-gray-600 leading-relaxed">We'll email every winner before <b class="text-gray-900">6 January 2027</b>. Check your spam or promotions folder too, so you don't miss it.</p>
+          </div>
+        </li>
+        <li class="grid grid-cols-[2.75rem_1fr] gap-x-4 md:gap-x-5">
+          <div class="w-11 h-11 rounded-full bg-brand text-white text-lg font-bold flex items-center justify-center">3</div>
+          <div class="pt-1.5">
+            <p class="text-lg md:text-xl font-semibold text-gray-900">Accept within 24 hours</p>
+            <p class="mt-1.5 text-base md:text-lg text-gray-600 leading-relaxed">If you win, reply to our email within <b class="text-gray-900">24 hours</b> to accept your prize. Otherwise, another winner may be chosen.</p>
+          </div>
+        </li>
+        <li class="grid grid-cols-[2.75rem_1fr] gap-x-4 md:gap-x-5">
+          <div class="w-11 h-11 rounded-full bg-brand text-white text-lg font-bold flex items-center justify-center">4</div>
+          <div class="pt-1.5">
+            <p class="text-lg md:text-xl font-semibold text-gray-900">Start your onboarding</p>
+            <p class="mt-1.5 text-base md:text-lg text-gray-600 leading-relaxed">Once you've accepted, you'll book an onboarding call with us. We'll confirm your goals match the ones you shared in your entry, then help you apply your scholarship credit to the program.</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ─── FAQ ─── same accordion as the apply page -->
+  <section class="border-t border-gray-200 py-16 md:py-20 px-6 bg-[#F9FAFB]">
+    <div class="max-w-3xl mx-auto">
+      <h2 class="reveal text-3xl md:text-[2.75rem] font-semibold text-gray-900 leading-[1.1] tracking-tight mb-10 md:mb-12">Frequently Asked Questions</h2>
+      <div class="reveal space-y-3" id="faq-list">
+        <div class="faq-item rounded-xl border border-gray-200 bg-white">
+          <button type="button" class="faq-btn w-full flex items-center justify-between gap-4 px-5 md:px-6 py-4 md:py-5 text-left" aria-expanded="false" onclick="toggleFaq(this)">
+            <span class="text-base md:text-lg font-semibold text-gray-900 leading-snug">When will I find out if I've won?</span>
+            <svg class="faq-chevron w-5 h-5 text-brand flex-shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div class="faq-body hidden px-5 md:px-6 pb-5 -mt-1 space-y-3 text-[15px] md:text-base text-gray-600 leading-relaxed">
+            <p>Entries close at <b>9pm, 31 December 2026</b> (Sydney time). We'll email every winner before <b>6 January 2027</b>.</p>
+            <p>Keep an eye on your inbox, and check your spam or promotions folder too.</p>
+          </div>
+        </div>
+        <div class="faq-item rounded-xl border border-gray-200 bg-white">
+          <button type="button" class="faq-btn w-full flex items-center justify-between gap-4 px-5 md:px-6 py-4 md:py-5 text-left" aria-expanded="false" onclick="toggleFaq(this)">
+            <span class="text-base md:text-lg font-semibold text-gray-900 leading-snug">What happens if I win?</span>
+            <svg class="faq-chevron w-5 h-5 text-brand flex-shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div class="faq-body hidden px-5 md:px-6 pb-5 -mt-1 space-y-3 text-[15px] md:text-base text-gray-600 leading-relaxed">
+            <p>We'll email you to let you know. To accept your prize, just reply to that email within <b>24 hours</b>. Otherwise, another winner may be chosen.</p>
+            <p>Once you've accepted, you'll book an onboarding call with us. Your entry already tells us the program is a good fit for you. On the call, we'll check your goals match the ones you wrote in your entry, just to make sure that we're on the phone with the right person.</p>
+            <p>From there, we'll help you apply your scholarship credit to the program so you can get started.</p>
+          </div>
+        </div>
+        <div class="faq-item rounded-xl border border-gray-200 bg-white">
+          <button type="button" class="faq-btn w-full flex items-center justify-between gap-4 px-5 md:px-6 py-4 md:py-5 text-left" aria-expanded="false" onclick="toggleFaq(this)">
+            <span class="text-base md:text-lg font-semibold text-gray-900 leading-snug">How are the winners chosen?</span>
+            <svg class="faq-chevron w-5 h-5 text-brand flex-shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div class="faq-body hidden px-5 md:px-6 pb-5 -mt-1 space-y-3 text-[15px] md:text-base text-gray-600 leading-relaxed">
+            <p>Our coaching team reads every entry and picks the winners based on your answers.</p>
+          </div>
+        </div>
+        <div class="faq-item rounded-xl border border-gray-200 bg-white">
+          <button type="button" class="faq-btn w-full flex items-center justify-between gap-4 px-5 md:px-6 py-4 md:py-5 text-left" aria-expanded="false" onclick="toggleFaq(this)">
+            <span class="text-base md:text-lg font-semibold text-gray-900 leading-snug">What do the prizes include?</span>
+            <svg class="faq-chevron w-5 h-5 text-brand flex-shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div class="faq-body hidden px-5 md:px-6 pb-5 -mt-1 space-y-3 text-[15px] md:text-base text-gray-600 leading-relaxed">
+            <p><b>1st prize:</b> one full scholarship covering 3 months of our training program, valued at $1,000 USD.</p>
+            <p><b>2nd prize:</b> partial scholarships, each a $500 USD credit, giving 3 months of the program for $500 USD. There can be more than one 2nd prize winner.</p>
+            <p>Both include a custom ultimate-specific training program, monthly workout progressions, and regular feedback from our coaching team.</p>
+          </div>
+        </div>
+        <div class="faq-item rounded-xl border border-gray-200 bg-white">
+          <button type="button" class="faq-btn w-full flex items-center justify-between gap-4 px-5 md:px-6 py-4 md:py-5 text-left" aria-expanded="false" onclick="toggleFaq(this)">
+            <span class="text-base md:text-lg font-semibold text-gray-900 leading-snug">How does the referral bonus work?</span>
+            <svg class="faq-chevron w-5 h-5 text-brand flex-shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div class="faq-body hidden px-5 md:px-6 pb-5 -mt-1 space-y-3 text-[15px] md:text-base text-gray-600 leading-relaxed">
+            <p>Share your personal link (above) with a friend. If they enter through your link and get picked as a winner, you win the same prize they do: a full scholarship if they win 1st prize, or a partial scholarship if they win 2nd.</p>
+            <p>Only the link your friend actually entered through counts. As a winner, you'll still reply within 24 hours and book your onboarding call, the same as everyone else.</p>
+            <p>No one can win more than one prize. If you qualify twice (through your own entry and a referral, or two referrals), you get the higher prize.</p>
+          </div>
+        </div>
+        <div class="faq-item rounded-xl border border-gray-200 bg-white">
+          <button type="button" class="faq-btn w-full flex items-center justify-between gap-4 px-5 md:px-6 py-4 md:py-5 text-left" aria-expanded="false" onclick="toggleFaq(this)">
+            <span class="text-base md:text-lg font-semibold text-gray-900 leading-snug">Can I enter more than once?</span>
+            <svg class="faq-chevron w-5 h-5 text-brand flex-shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div class="faq-body hidden px-5 md:px-6 pb-5 -mt-1 space-y-3 text-[15px] md:text-base text-gray-600 leading-relaxed">
+            <p>No - it's one entry per person. If you've already entered, you're all set.</p>
+            <p>But if you want to increase your chances of winning, you can refer a friend using your personal link (above). If they enter through your link and get picked as a winner, you win the same prize they do.</p>
+          </div>
+        </div>
+        <div class="faq-item rounded-xl border border-gray-200 bg-white">
+          <button type="button" class="faq-btn w-full flex items-center justify-between gap-4 px-5 md:px-6 py-4 md:py-5 text-left" aria-expanded="false" onclick="toggleFaq(this)">
+            <span class="text-base md:text-lg font-semibold text-gray-900 leading-snug">Do I need to be at a certain level to win?</span>
+            <svg class="faq-chevron w-5 h-5 text-brand flex-shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div class="faq-body hidden px-5 md:px-6 pb-5 -mt-1 space-y-3 text-[15px] md:text-base text-gray-600 leading-relaxed">
+            <p>No. The giveaway is open to anyone, of any skill level.</p>
+            <p>What matters more is whether we can help you. We'll read your answers and consider how well we can support you, and we'll only pick you if we're confident we can help you get closer to the goals you've set out to achieve.</p>
+          </div>
+        </div>
+        <div class="faq-item rounded-xl border border-gray-200 bg-white">
+          <button type="button" class="faq-btn w-full flex items-center justify-between gap-4 px-5 md:px-6 py-4 md:py-5 text-left" aria-expanded="false" onclick="toggleFaq(this)">
+            <span class="text-base md:text-lg font-semibold text-gray-900 leading-snug">What if I win but can't take up the prize?</span>
+            <svg class="faq-chevron w-5 h-5 text-brand flex-shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div class="faq-body hidden px-5 md:px-6 pb-5 -mt-1 space-y-3 text-[15px] md:text-base text-gray-600 leading-relaxed">
+            <p>Prizes can't be exchanged for cash, but if you win and don't wish to claim your prize, you can transfer it to a friend.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── FOOTER ─── -->
+  <footer class="py-8 px-6 border-t border-gray-200">
+    <div class="max-w-5xl mx-auto flex items-center justify-center">
+      <p class="text-xs text-gray-400">© 2026 Eric Deng Ultimate. All rights reserved. · <a href="/privacy/" class="underline underline-offset-2 hover:text-gray-600">Privacy Policy</a></p>
+    </div>
+  </footer>
+
+  <script>
+    // Personalise the subtitle with the first name passed from the entry form (?name=...)
+    const name = new URLSearchParams(location.search).get('name');
+    if (name) document.getElementById('hero-sub').textContent = `Thanks for entering, ${name.slice(0, 40)} - watch this quick video.`;
+
+    // ── Referral link ── code comes from the entry form (?code=...), or from this device if they come back later
+    (function () {
+      let code = (new URLSearchParams(location.search).get('code') || '').toUpperCase();
+      try { if (!code) code = localStorage.getItem('gw_my_code') || ''; } catch (_) {}
+      if (!/^[A-Z0-9-]{3,24}$/.test(code)) return;
+      const link = 'https://eric-deng-ultimate.com/giveaway/?ref=' + code;
+      document.getElementById('referral').hidden = false;
+      const input = document.getElementById('ref-link');
+      input.value = link;
+      input.addEventListener('focus', () => input.select());
+      const copyBtn = document.getElementById('ref-copy');
+      copyBtn.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(link); }
+        catch (_) { input.focus(); input.select(); document.execCommand('copy'); }
+        copyBtn.textContent = 'Copied!';
+        setTimeout(() => copyBtn.textContent = 'Copy link', 2000);
+        gtag('event', 'referral_link_copy', { event_category: 'giveaway_2027' });
+      });
+      if (navigator.share) {
+        const shareBtn = document.getElementById('ref-share');
+        shareBtn.classList.remove('hidden');
+        shareBtn.addEventListener('click', () => {
+          navigator.share({ title: '2027 New Year Giveaway', text: 'Enter this giveaway to win a training program scholarship:', url: link }).catch(() => {});
+          gtag('event', 'referral_link_share', { event_category: 'giveaway_2027' });
+        });
+      }
+    })();
+
+    function toggleFaq(btn) {
+      // Each item opens independently, so several answers can be open at once.
+      const body = btn.nextElementSibling;
+      const open = body.classList.contains('hidden');
+      body.classList.toggle('hidden', !open);
+      body.classList.remove('faq-body-visible');
+      if (open) requestAnimationFrame(() => body.classList.add('faq-body-visible'));
+      btn.querySelector('.faq-chevron').style.transform = open ? 'rotate(180deg)' : '';
+      btn.setAttribute('aria-expanded', open);
+    }
+
+    // ── Custom video players ───────────────────────────────────────
+    // Silent preview loop until played; then sound on at 1.7x (or the player's
+    // data-speed). While playing, a control bar appears on hover (or a tap on
+    // phones): progress/seek, play/pause, back 10s, volume, elapsed time, and a
+    // settings cog for speed (1 → 2x) and quality (Auto / 1080p / 720p / 480p).
+    // Tapping the video pauses it.
+    // A player with data-muted-autoplay instead plays muted on arrival behind a
+    // "Click to unmute" card; clicking it restarts the video with sound.
+    const VP_SPEEDS = [1, 1.2, 1.5, 1.7, 2], VP_START = 1.7;
+    // Each video has 1080p (name.mp4), 720p (name-720.mp4) and 480p (name-480.mp4) files.
+    const VP_QUALITIES = [1080, 720, 480];
+    // "Auto" starting quality from the connection (where the browser shares it) and screen size
+    const vpAutoQuality = () => {
+      const c = navigator.connection || {};
+      if (c.saveData || /(^|-)2g$/.test(c.effectiveType || '')) return 480;
+      if (c.effectiveType === '3g' || (c.downlink && c.downlink < 3)) return 720;
+      return window.innerWidth < 640 ? 720 : 1080;
+    };
+    const fmtTime = t => {
+      t = Math.max(0, Math.floor(t || 0));
+      const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), sec = String(t % 60).padStart(2, '0');
+      return h ? `${h}:${String(m).padStart(2, '0')}:${sec}` : `${m}:${sec}`;
+    };
+    document.querySelectorAll('.vp').forEach(vp => {
+      const $ = sel => vp.querySelector(sel);
+      const video = $('.vp-video'), overlay = $('.vp-overlay'), label = $('.vp-label'), unmuteBtn = $('.vp-unmute');
+      const cogBtn = $('.vp-cog'), menu = $('.vp-menu'), toggleBtn = $('.vp-toggle'), muteBtn = $('.vp-mute');
+      const progress = $('.vp-progress'), played = $('.vp-played'), timeNow = $('.vp-time-now');
+      let preview = $('.vp-preview'), rate = parseFloat(vp.dataset.speed) || VP_START;
+      let started = false, unavailable = false, mutedMode = false, watching = false;
+
+      // Quality: Auto picks a starting file and steps down a level if the video keeps stalling
+      const base = vp.dataset.src.replace(/\.mp4$/, '');
+      const fileFor = q => q === 1080 ? base + '.mp4' : `${base}-${q}.mp4`;
+      let autoQuality = true, quality = vpAutoQuality(), switching = false;
+      video.src = fileFor(quality);
+      const applyRate = () => { video.defaultPlaybackRate = rate; video.playbackRate = rate; drawMenu(); };
+
+      // Swap to another file, keeping the place, speed, volume and play/pause state
+      const setQuality = q => {
+        if (q === quality) { drawMenu(); return; }
+        const t = video.currentTime, wasPlaying = !video.paused && !video.ended;
+        quality = q; switching = true;
+        video.src = fileFor(q);
+        video.addEventListener('loadedmetadata', () => {
+          if (t) video.currentTime = t;
+          applyRate();
+          switching = false;
+          if (wasPlaying) video.play().catch(() => {});
+        }, { once: true });
+        drawMenu();
+      };
+      let stallTimer = null;
+      video.addEventListener('waiting', () => {
+        if (!autoQuality || !watching || video.paused) return;
+        clearTimeout(stallTimer);
+        stallTimer = setTimeout(() => {
+          const lower = VP_QUALITIES[VP_QUALITIES.indexOf(quality) + 1];
+          if (lower && video.readyState < 3 && !video.paused) setQuality(lower);
+        }, 4000);
+      });
+      video.addEventListener('playing', () => clearTimeout(stallTimer));
+
+      // Settings menu: main page (Quality / Speed rows) → sub-page list with a tick on the current choice
+      let menuPage = 'main';
+      const ICONS = {
+        quality: '<svg class="w-4 h-4 flex-shrink-0 text-white/80" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>',
+        speed: '<svg class="w-4 h-4 flex-shrink-0 text-white/80" fill="currentColor" viewBox="0 0 24 24"><path d="M4 6.5v11l8-5.5-8-5.5zm8 0v11l8-5.5-8-5.5z"/></svg>',
+        chevron: '<svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>',
+        back: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7"/></svg>',
+        check: '<svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>',
+      };
+      const speedName = r => r === 1 ? 'Normal' : r + 'x';
+      const qualityName = () => autoQuality ? 'Auto' : quality + 'p';
+      const btn = (html, cls, onPick, attrs = {}) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = cls; b.innerHTML = html;
+        Object.entries(attrs).forEach(([k, v]) => b.setAttribute(k, v));
+        b.addEventListener('click', e => { e.stopPropagation(); onPick(); showUI(); });
+        return b;
+      };
+      function drawMenu() {
+        const items = [];
+        if (menuPage === 'main') {
+          items.push(btn(`${ICONS.quality}<span class="flex-1">Quality</span><span class="text-white/70 text-[13px]">${qualityName()}</span>${ICONS.chevron}`, 'vp-row', () => { menuPage = 'quality'; drawMenu(); }));
+          items.push(btn(`${ICONS.speed}<span class="flex-1">Speed</span><span class="text-white/70 text-[13px]">${speedName(rate)}</span>${ICONS.chevron}`, 'vp-row', () => { menuPage = 'speed'; drawMenu(); }));
+        } else {
+          const head = document.createElement('div');
+          head.className = 'vp-menu-head';
+          head.append(btn(ICONS.back, 'w-7 h-7 flex items-center justify-center rounded-full hover:bg-white/15', () => { menuPage = 'main'; drawMenu(); }, { 'aria-label': 'Back' }));
+          const title = document.createElement('span');
+          title.className = 'flex-1 text-center pr-7';
+          title.textContent = menuPage === 'quality' ? 'Quality' : 'Speed';
+          head.append(title);
+          items.push(head);
+          const option = (text, on, pick) => items.push(btn(`<span class="flex-1">${text}</span>${on ? ICONS.check : ''}`, 'vp-row', pick, { role: 'menuitemradio', 'aria-checked': on }));
+          if (menuPage === 'quality') {
+            option(autoQuality ? `Auto <span class="text-white/50 text-xs">(${quality}p)</span>` : 'Auto', autoQuality, () => { autoQuality = true; setQuality(vpAutoQuality()); });
+            VP_QUALITIES.forEach(q => option(q + 'p', !autoQuality && q === quality, () => { autoQuality = false; setQuality(q); }));
+          } else {
+            VP_SPEEDS.forEach(r => option(speedName(r), r === rate, () => { rate = r; applyRate(); }));
+          }
+        }
+        menu.replaceChildren(...items);
+        // Keep the menu inside the video on short (phone) screens; it scrolls if needed
+        menu.style.maxHeight = Math.max(120, vp.getBoundingClientRect().height - 72) + 'px';
+      }
+      applyRate();
+      const setMenu = open => {
+        if (open) { menuPage = 'main'; drawMenu(); }
+        vp.classList.toggle('vp-menu-open', open);
+        menu.classList.toggle('hidden', !open);
+        cogBtn.setAttribute('aria-expanded', open);
+      };
+
+      // ── Show the control bar while hovered / just tapped (only once really watching) ──
+      let hideTimer = null;
+      const showUI = (ms = 2500) => {
+        if (!watching) return;
+        vp.classList.add('vp-active');
+        clearTimeout(hideTimer);
+        if (!video.paused && !vp.classList.contains('vp-menu-open')) hideTimer = setTimeout(hideUI, ms);
+      };
+      const hideUI = () => {
+        clearTimeout(hideTimer); vp.classList.remove('vp-active');
+        const vb = vp.querySelector('.vp-vol-open'); if (vb) vb.classList.remove('vp-vol-open');
+        setMenu(false);
+      };
+      vp.addEventListener('mousemove', () => showUI());
+      vp.addEventListener('mouseleave', () => { if (!progress.classList.contains('dragging')) hideUI(); });
+      vp.querySelectorAll('.vp-ui button').forEach(b => b.addEventListener('focus', () => showUI(4000)));
+      let lastPointer = 'mouse';
+      vp.addEventListener('pointerdown', e => { lastPointer = e.pointerType; }, true);
+
+      const showOverlay = (text, replay) => {
+        if (label) label.textContent = text;   // the testimonials player has no label
+        $('.vp-icon-play').classList.toggle('hidden', !!replay);
+        $('.vp-icon-replay').classList.toggle('hidden', !replay);
+        overlay.classList.remove('hidden');
+      };
+      video.addEventListener('error', () => {
+        unavailable = true; mutedMode = false; watching = false; hideUI();
+        if (unmuteBtn) unmuteBtn.classList.add('hidden');
+        showOverlay('Video coming soon');
+        overlay.disabled = true;
+        overlay.classList.replace('cursor-pointer', 'cursor-default');
+        overlay.querySelectorAll('.play-ring, .play-btn').forEach(el => el.style.animation = 'none');
+      });
+      overlay.addEventListener('click', () => {
+        if (unavailable) return;
+        if (video.ended) video.currentTime = 0;
+        applyRate();
+        video.play().catch(() => {});
+      });
+      // Tap the picture: on a phone the first tap just brings up the controls; otherwise pause
+      video.addEventListener('click', () => {
+        if (video.paused) return;
+        if (lastPointer === 'touch' && !vp.classList.contains('vp-active')) { showUI(3000); return; }
+        video.pause();
+      });
+
+      // Start watching with sound
+      const startWatching = () => {
+        watching = true;
+        document.querySelectorAll('.vp-video').forEach(v => { if (v !== video && !v.paused) v.pause(); });
+        if (preview) { preview.pause(); preview.remove(); preview = null; }
+        overlay.classList.add('hidden');
+        showUI();
+        if (!started) { started = true; gtag('event', 'video_play', { event_category: 'giveaway_thank_you', video: vp.dataset.src }); }
+      };
+
+      // Muted autoplay on arrival
+      if ('mutedAutoplay' in vp.dataset && unmuteBtn) {
+        mutedMode = true;
+        video.muted = true;
+        video.loop = true;
+        overlay.classList.add('hidden');
+        unmuteBtn.classList.remove('hidden');
+        video.play().catch(() => {
+          // Autoplay blocked (e.g. iPhone low power mode): fall back to the normal play button
+          mutedMode = false; video.muted = false; video.loop = false;
+          unmuteBtn.classList.add('hidden');
+          if (!unavailable) showOverlay('Click to watch');
+        });
+        unmuteBtn.addEventListener('click', () => {
+          mutedMode = false;
+          unmuteBtn.classList.add('hidden');
+          video.loop = false;
+          video.muted = false;
+          video.currentTime = 0;
+          applyRate();
+          video.play().catch(() => showOverlay('Click to watch'));
+          startWatching();
+        });
+      }
+
+      video.addEventListener('play', () => {
+        syncToggle();
+        if (mutedMode) return;   // the silent background loop doesn't count as watching
+        applyRate();
+        startWatching();
+      });
+      video.addEventListener('pause', () => {
+        syncToggle();
+        if (mutedMode || video.ended || switching) return;
+        hideUI();
+        showOverlay('Click to resume');
+      });
+      video.addEventListener('ended', () => { watching = false; hideUI(); showOverlay('Watch again', true); });
+
+      // ── Bar buttons ──
+      const stop = fn => e => { e.stopPropagation(); fn(e); showUI(); };
+      const syncToggle = () => {
+        $('.vp-ico-pause').classList.toggle('hidden', video.paused);
+        $('.vp-ico-play').classList.toggle('hidden', !video.paused);
+        toggleBtn.setAttribute('aria-label', video.paused ? 'Play' : 'Pause');
+      };
+      toggleBtn.addEventListener('click', stop(() => { video.paused ? video.play().catch(() => {}) : video.pause(); }));
+      $('.vp-back').addEventListener('click', stop(() => { video.currentTime = Math.max(0, video.currentTime - 10); }));
+      // Speaker: opens/closes the volume slider. Volume 0 = muted icon.
+      const volSlider = $('.vp-vol'), volBox = muteBtn.parentElement;
+      const syncMute = () => {
+        const silent = video.muted || video.volume === 0;
+        $('.vp-ico-vol').classList.toggle('hidden', silent);
+        $('.vp-ico-muted').classList.toggle('hidden', !silent);
+        const level = video.muted ? 0 : video.volume;
+        volSlider.value = level;
+        volSlider.style.setProperty('--vol', (level * 100) + '%');
+      };
+      muteBtn.addEventListener('click', stop(() => {
+        const open = !volBox.classList.contains('vp-vol-open');
+        volBox.classList.toggle('vp-vol-open', open);
+        muteBtn.setAttribute('aria-expanded', open);
+      }));
+      volSlider.addEventListener('input', e => {
+        e.stopPropagation();
+        video.volume = parseFloat(volSlider.value);
+        video.muted = video.volume === 0;
+        showUI(4000);
+      });
+      volSlider.addEventListener('click', e => e.stopPropagation());
+      volSlider.addEventListener('pointerdown', e => e.stopPropagation());
+      video.addEventListener('volumechange', syncMute);
+      cogBtn.addEventListener('click', stop(() => setMenu(!vp.classList.contains('vp-menu-open'))));
+      menu.addEventListener('click', e => e.stopPropagation());
+      menu.addEventListener('pointerdown', e => e.stopPropagation());
+      // Clicking anywhere else closes the menu
+      document.addEventListener('pointerdown', e => { if (!menu.contains(e.target) && !cogBtn.contains(e.target)) setMenu(false); });
+
+      // ── Progress, time and seeking ──
+      const drawProgress = () => {
+        const d = video.duration || 0, pct = d ? (video.currentTime / d) * 100 : 0;
+        played.style.width = pct + '%';
+        timeNow.textContent = fmtTime(video.currentTime);
+      };
+      ['timeupdate', 'loadedmetadata', 'seeked'].forEach(ev => video.addEventListener(ev, drawProgress));
+      const seekTo = e => {
+        const r = progress.getBoundingClientRect();
+        const pct = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+        if (video.duration) { video.currentTime = pct * video.duration; drawProgress(); }
+      };
+      progress.addEventListener('pointerdown', e => {
+        e.stopPropagation();
+        progress.classList.add('dragging');
+        progress.setPointerCapture(e.pointerId);
+        seekTo(e); showUI(4000);
+      });
+      progress.addEventListener('pointermove', e => { if (progress.classList.contains('dragging')) { seekTo(e); showUI(4000); } });
+      const endDrag = () => progress.classList.remove('dragging');
+      progress.addEventListener('pointerup', endDrag);
+      progress.addEventListener('pointercancel', endDrag);
+      progress.addEventListener('click', e => e.stopPropagation());
+      progress.addEventListener('keydown', e => {
+        if (e.key === 'ArrowRight') video.currentTime = Math.min(video.duration || 0, video.currentTime + 5);
+        else if (e.key === 'ArrowLeft') video.currentTime = Math.max(0, video.currentTime - 5);
+        else return;
+        e.preventDefault(); showUI();
+      });
+      syncToggle(); syncMute(); drawProgress();
+    });
+
+    // ── Scroll reveal ──
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) { entry.target.classList.add('visible'); observer.unobserve(entry.target); }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal, .reveal-scale').forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
