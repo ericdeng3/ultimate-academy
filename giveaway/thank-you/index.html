@@ -36,6 +36,17 @@
     html { scroll-behavior: smooth; }
     /* Land on the entry form with room for the sticky top bar above it */
     #enter { scroll-margin-top: 72px; }
+    #referral, #next { scroll-margin-top: 16px; }
+
+    /* End of the hero video: the picture dims and a message slides up pointing down the page */
+    .vp-end { opacity: 0; visibility: hidden; transition: opacity 0.8s ease, visibility 0s linear 0.8s; }
+    .vp-end.show { opacity: 1; visibility: visible; transition: opacity 0.8s ease, visibility 0s; }
+    .vp-end-card, .vp-end-replay { opacity: 0; transform: translateY(28px); transition: opacity 0.8s ease 0.3s, transform 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.3s; }
+    .vp-end-replay { transform: none; transition-delay: 0.9s; }
+    .vp-end.show .vp-end-card, .vp-end.show .vp-end-replay { opacity: 1; transform: none; }
+    .vp-end-arrow { animation: vpNudge 1.8s ease-in-out infinite; }
+    @keyframes vpNudge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
+    @media (prefers-reduced-motion: reduce) { .vp-end-card, .vp-end-replay { transition: opacity 0.4s ease; transform: none; } .vp-end-arrow { animation: none; } }
 
     .reveal {
       opacity: 0;
@@ -144,12 +155,24 @@
 
     <div class="reveal-scale relative z-10 mx-auto" style="transition-delay:0.2s; max-width: 40rem;">
       <div class="rounded-lg overflow-hidden shadow-xl">
-        <!-- Custom video player (same as the apply page). PLACEHOLDER: shows "Video coming soon" until the confirmation video is added -
-             put confirmation.mp4 + confirmation-720.mp4 + confirmation-480.mp4 in this folder (and add data-poster/poster if you have one) -->
-        <div class="vp relative overflow-hidden bg-black select-none" data-src="confirmation.mp4" data-speed="1">
+        <!-- Custom video player (same as the apply page). Files: confirmation.mp4 + -720 + -480 + confirmation-poster.jpg -->
+        <div class="vp relative overflow-hidden bg-black select-none" data-src="confirmation.mp4" data-poster="confirmation-poster.jpg" data-speed="1.5" data-muted-autoplay>
           <div class="vp-box relative w-full" style="padding-top: 56.25%;">
-            <video class="vp-video absolute inset-0 w-full h-full object-cover" playsinline preload="metadata"></video>
+            <video class="vp-video absolute inset-0 w-full h-full object-cover" playsinline muted preload="auto" poster="confirmation-poster.jpg"></video>
             <!-- Shown while the video plays muted -->
+            <!-- Shown when the video finishes: points people down the page (replay stays available in the corner) -->
+            <div class="vp-end absolute inset-0 z-10 flex items-center justify-center p-4 sm:p-6">
+              <div class="absolute inset-0 bg-black/45"></div>
+              <button type="button" class="vp-end-replay absolute top-2.5 right-2.5 sm:top-4 sm:right-4 flex items-center gap-1.5 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full bg-black/50 hover:bg-black/70 text-white text-xs sm:text-sm font-semibold transition-colors">
+                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M5.1 15a7 7 0 101.6-7.3L4 9"/></svg>
+                Watch again
+              </button>
+              <a href="#referral" class="vp-end-card relative mt-6 sm:mt-0 flex flex-col items-center gap-1 sm:gap-2 px-4 py-2.5 sm:px-8 sm:py-5 rounded-xl sm:rounded-2xl bg-white text-center shadow-2xl">
+                <span class="text-sm sm:text-xl md:text-2xl font-extrabold text-gray-900 leading-tight whitespace-nowrap">Keep scrolling to get your link</span>
+                <span class="text-xs sm:text-base text-gray-500 leading-snug">and share it with a friend</span>
+                <svg class="vp-end-arrow w-5 h-5 sm:w-7 sm:h-7 text-brand sm:mt-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12l7 7 7-7"/></svg>
+              </a>
+            </div>
             <button type="button" aria-label="Unmute and watch from the start" class="vp-unmute hidden absolute inset-0 w-full h-full flex items-center justify-center p-4 cursor-pointer">
               <span class="unmute-card flex flex-col items-center gap-2 sm:gap-3 px-6 py-7 sm:px-10 sm:py-[46px] md:py-[50px] rounded-2xl bg-[#0A5CFF]/30 text-white shadow-xl">
                 <svg class="w-9 h-9 sm:w-12 sm:h-12" viewBox="0 0 24 24" aria-hidden="true">
@@ -217,7 +240,7 @@
     <div class="max-w-3xl mx-auto">
       <h2 class="reveal text-3xl md:text-[2.75rem] font-semibold text-gray-900 leading-[1.1] tracking-tight">Refer a friend. If they win, you win too.</h2>
       <div class="reveal mt-6 space-y-3.5 text-base md:text-lg text-gray-600 leading-relaxed">
-        <p>Know a teammate who'd love this? Send them your personal link below.</p>
+        <p>Double your chances of winning! Send them your personal link below.</p>
         <p>If they enter through your link and get picked as a winner, <b class="text-gray-900">you'll win the same prize they do</b>.</p>
       </div>
       <div class="reveal mt-8">
@@ -233,7 +256,7 @@
   </section>
 
   <!-- ─── WHAT HAPPENS NEXT ─── plain numbered steps, no card -->
-  <section class="border-t border-gray-200 py-16 md:py-20 px-6 bg-white">
+  <section id="next" class="border-t border-gray-200 py-16 md:py-20 px-6 bg-white">
     <div class="max-w-3xl mx-auto">
       <h2 class="reveal text-3xl md:text-[2.75rem] font-semibold text-gray-900 leading-[1.1] tracking-tight mb-10 md:mb-12">What happens next</h2>
       <ol class="reveal space-y-8 md:space-y-10">
@@ -618,7 +641,25 @@
         hideUI();
         showOverlay('Click to resume');
       });
-      video.addEventListener('ended', () => { watching = false; hideUI(); showOverlay('Watch again', true); });
+      // Gentle end card pointing down the page (same as the giveaway page VSL)
+      const endCard = $('.vp-end');
+      video.addEventListener('ended', () => {
+        watching = false; hideUI();
+        if (endCard) {
+          // No referral link shown (we don't know their code): point to "What happens next" instead
+          const ref = document.getElementById('referral');
+          if (ref && ref.hidden) {
+            $('.vp-end-card').setAttribute('href', '#next');
+            $('.vp-end-card span').textContent = 'Keep scrolling to see what\'s next';
+            $('.vp-end-card span + span').textContent = 'and when winners are picked';
+          }
+          endCard.classList.add('show');
+        } else showOverlay('Watch again', true);
+      });
+      if (endCard) {
+        video.addEventListener('play', () => endCard.classList.remove('show'));
+        $('.vp-end-replay').addEventListener('click', () => { video.currentTime = 0; applyRate(); video.play().catch(() => {}); });
+      }
 
       // ── Bar buttons ──
       const stop = fn => e => { e.stopPropagation(); fn(e); showUI(); };
