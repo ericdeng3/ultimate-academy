@@ -607,9 +607,15 @@ function handleGiveawayEntry_(p) {
 
   // Entrants agreed to emails on the form, so they join the Master Email List.
   syncToMailerLite_(p.email, p.firstName, p.lastName, mlGroupId_('MAILERLITE_GROUP_MASTER_ID') || MASTER_EMAIL_LIST_GROUP_ID);
+  // ...and the giveaway's own group (added 2026-12-24). MailerLite adds the
+  // subscriber to this group without taking them out of the Master Email List.
+  syncToMailerLite_(p.email, p.firstName, p.lastName, GIVEAWAY_2027_GROUP_ID);
 
   return jsonResponse_({ ok: true });
 }
+
+// MailerLite group for 2027 New Year Giveaway entrants (string, same reason as the LITE ID).
+const GIVEAWAY_2027_GROUP_ID = '207704221844243573';
 
 // ── Free Live Coaching Session (free-coaching-session/index.html) ───────────────────────
 

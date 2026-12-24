@@ -42,7 +42,17 @@
   <style>
     html { scroll-behavior: smooth; }
     /* Land on the entry form with room for the sticky top bar above it */
-    #enter { scroll-margin-top: 72px; }
+    #enter, #prizes { scroll-margin-top: 72px; }
+
+    /* End of the hero video: the picture dims and a message slides up pointing down the page */
+    .vp-end { opacity: 0; visibility: hidden; transition: opacity 0.8s ease, visibility 0s linear 0.8s; }
+    .vp-end.show { opacity: 1; visibility: visible; transition: opacity 0.8s ease, visibility 0s; }
+    .vp-end-card, .vp-end-replay { opacity: 0; transform: translateY(28px); transition: opacity 0.8s ease 0.3s, transform 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.3s; }
+    .vp-end-replay { transform: none; transition-delay: 0.9s; }
+    .vp-end.show .vp-end-card, .vp-end.show .vp-end-replay { opacity: 1; transform: none; }
+    .vp-end-arrow { animation: vpNudge 1.8s ease-in-out infinite; }
+    @keyframes vpNudge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
+    @media (prefers-reduced-motion: reduce) { .vp-end-card, .vp-end-replay { transition: opacity 0.4s ease; transform: none; } .vp-end-arrow { animation: none; } }
 
     .reveal {
       opacity: 0;
@@ -162,12 +172,24 @@
 
     <div id="hero-image-wrap" class="reveal-scale relative z-10 mx-auto" style="transition-delay:0.2s; max-width: 40rem;">
       <div class="rounded-lg overflow-hidden shadow-xl">
-        <!-- Custom video player (same as the apply page). PLACEHOLDER: shows the apply page VSL until the giveaway video is ready -
-             swap data-src/data-poster/poster for the new files (name.mp4 + name-720.mp4 + name-480.mp4) -->
-        <div class="vp relative overflow-hidden bg-black select-none" data-src="../apply/vsl.mp4" data-poster="../apply/vsl-poster.jpg" data-speed="1.5" data-muted-autoplay>
+        <!-- Custom video player (same as the apply page). Files: vsl.mp4 + vsl-720.mp4 + vsl-480.mp4 + vsl-poster.jpg -->
+        <div class="vp relative overflow-hidden bg-black select-none" data-src="vsl.mp4" data-poster="vsl-poster.jpg" data-speed="1.5" data-muted-autoplay>
           <div class="vp-box relative w-full" style="padding-top: 56.25%;">
-            <video class="vp-video absolute inset-0 w-full h-full object-cover" playsinline muted preload="auto" poster="../apply/vsl-poster.jpg"></video>
+            <video class="vp-video absolute inset-0 w-full h-full object-cover" playsinline muted preload="auto" poster="vsl-poster.jpg"></video>
             <!-- Shown while the video plays muted -->
+            <!-- Shown when the video finishes: points people down the page (replay stays available in the corner) -->
+            <div class="vp-end absolute inset-0 z-10 flex items-center justify-center p-4 sm:p-6">
+              <div class="absolute inset-0 bg-black/45"></div>
+              <button type="button" class="vp-end-replay absolute top-2.5 right-2.5 sm:top-4 sm:right-4 flex items-center gap-1.5 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full bg-black/50 hover:bg-black/70 text-white text-xs sm:text-sm font-semibold transition-colors">
+                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M5.1 15a7 7 0 101.6-7.3L4 9"/></svg>
+                Watch again
+              </button>
+              <a href="#prizes" class="vp-end-card relative mt-6 sm:mt-0 flex flex-col items-center gap-1 sm:gap-2 px-4 py-2.5 sm:px-8 sm:py-5 rounded-xl sm:rounded-2xl bg-white text-center shadow-2xl">
+                <span class="text-sm sm:text-xl md:text-2xl font-extrabold text-gray-900 leading-tight whitespace-nowrap">Keep scrolling to see the prizes</span>
+                <span class="text-xs sm:text-base text-gray-500 leading-snug">and enter the giveaway</span>
+                <svg class="vp-end-arrow w-5 h-5 sm:w-7 sm:h-7 text-brand sm:mt-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12l7 7 7-7"/></svg>
+              </a>
+            </div>
             <button type="button" aria-label="Unmute and watch from the start" class="vp-unmute hidden absolute inset-0 w-full h-full flex items-center justify-center p-4 cursor-pointer">
               <span class="unmute-card flex flex-col items-center gap-2 sm:gap-3 px-6 py-7 sm:px-10 sm:py-[46px] md:py-[50px] rounded-2xl bg-[#0A5CFF]/30 text-white shadow-xl">
                 <svg class="w-9 h-9 sm:w-12 sm:h-12" viewBox="0 0 24 24" aria-hidden="true">
@@ -245,7 +267,7 @@
   </section>
 
   <!-- ─── PRIZES ─── light grey band, same heading style as the apply page's program section -->
-  <section class="border-t border-gray-200 py-16 md:py-20 px-6 bg-[#F9FAFB]">
+  <section id="prizes" class="border-t border-gray-200 py-16 md:py-20 px-6 bg-[#F9FAFB]">
     <div class="max-w-3xl mx-auto">
       <div class="reveal text-center max-w-2xl mx-auto mb-10 md:mb-12">
         <h2 class="text-3xl md:text-[2.75rem] font-semibold text-gray-900 leading-[1.1] tracking-tight">Here's what you could win</h2>
@@ -261,8 +283,8 @@
           <p class="text-sm font-semibold text-gray-500 leading-snug">1 winner</p>
         </div>
         <!-- 2nd prize -->
-        <div class="bg-white rounded-3xl shadow-lg border border-gray-100 flex flex-col gap-2.5 p-6 md:p-7">
-          <p class="text-base font-bold text-gray-500 leading-none">🥈 2nd prize</p>
+        <div class="bg-white rounded-3xl shadow-lg border-2 border-brand flex flex-col gap-2.5 p-6 md:p-7">
+          <p class="text-base font-bold text-brand leading-none">🥈 2nd prize</p>
           <p class="text-4xl font-extrabold text-gray-900 leading-none tracking-tight">$500</p>
           <p class="text-lg font-semibold text-gray-900 leading-snug">Partial scholarship</p>
           <p class="text-base text-gray-600 leading-snug">3-month program, $500 credit</p>
@@ -418,6 +440,24 @@
         <h2 class="text-3xl md:text-[2.75rem] font-extrabold text-brand leading-[1.05] tracking-[-0.035em]">Enter the giveaway</h2>
       </div>
       <div class="max-w-xl mx-auto">
+        <!-- Prize reminder (compact copy of the prize tiles above) -->
+        <div class="reveal grid grid-cols-2 gap-3 sm:gap-4 mb-5 sm:mb-6">
+          <div class="bg-white rounded-2xl shadow-md border border-gray-100 flex flex-col gap-1.5 sm:gap-2 p-4 sm:p-5">
+            <p class="text-sm sm:text-base font-bold text-gray-500 leading-none">🥇 1st prize</p>
+            <p class="text-2xl sm:text-3xl font-extrabold text-gray-900 leading-none tracking-tight">$1,000</p>
+            <p class="text-sm sm:text-base font-semibold text-gray-900 leading-snug">Full ride scholarship</p>
+            <p class="text-xs sm:text-sm text-gray-600 leading-snug">3-month program, fully covered</p>
+            <p class="text-xs sm:text-sm font-semibold text-gray-500 leading-snug">1 winner</p>
+          </div>
+          <div class="bg-white rounded-2xl shadow-md border border-gray-100 flex flex-col gap-1.5 sm:gap-2 p-4 sm:p-5">
+            <p class="text-sm sm:text-base font-bold text-gray-500 leading-none">🥈 2nd prize</p>
+            <p class="text-2xl sm:text-3xl font-extrabold text-gray-900 leading-none tracking-tight">$500</p>
+            <p class="text-sm sm:text-base font-semibold text-gray-900 leading-snug">Partial scholarship</p>
+            <p class="text-xs sm:text-sm text-gray-600 leading-snug">3-month program, $500 credit</p>
+            <p class="text-xs sm:text-sm font-semibold text-gray-500 leading-snug">1 or more winners</p>
+          </div>
+        </div>
+
         <div class="reveal-scale bg-white rounded-3xl shadow-lg border border-gray-100 p-6 md:p-8">
 
         <form id="entry-form" novalidate class="space-y-4">
@@ -1044,7 +1084,16 @@
         hideUI();
         showOverlay('Click to resume');
       });
-      video.addEventListener('ended', () => { watching = false; hideUI(); showOverlay('Watch again', true); });
+      // Hero video: a gentle end card pointing down the page. Other players keep the "Watch again" button.
+      const endCard = $('.vp-end');
+      video.addEventListener('ended', () => {
+        watching = false; hideUI();
+        if (endCard) endCard.classList.add('show'); else showOverlay('Watch again', true);
+      });
+      if (endCard) {
+        video.addEventListener('play', () => endCard.classList.remove('show'));
+        $('.vp-end-replay').addEventListener('click', () => { video.currentTime = 0; applyRate(); video.play().catch(() => {}); });
+      }
 
       // ── Bar buttons ──
       const stop = fn => e => { e.stopPropagation(); fn(e); showUI(); };
