@@ -577,14 +577,24 @@ function whatsAppLink_(phone, firstName) {
 }
 
 function handleGiveawayEntry_(p) {
+  // Bot trap: the form has a hidden "hp_check" field people never see (and browsers don't autofill).
+  // Bots fill every field, so anything in it means a bot. Pretend it worked, but save nothing
+  // and add no one to MailerLite.
+  if (String(p.hp_check || '').trim()) return jsonResponse_({ ok: true });
+  // Junk guard: a real entry always has a first name and a valid email (the form requires both).
+  p.email = String(p.email || '').trim();
+  if (!String(p.firstName || '').trim() || !isEmail_(p.email)) return jsonResponse_({ ok: false, error: 'Missing name or email' });
+
   // Referral bonus: if this person entered through a friend's link and wins, the friend wins the same prize.
-  // Look the friend up now so the row already shows who referred them.
-  const referrer = findGiveawayReferrer_(p.referredBy);
+  // Look the friend up now so the row already shows who referred them, and flag anything to double-check.
+  const check = giveawayChecks_(p);
+  const referrer = check.referrer;
   appendRow_('Giveaway Entries',
     ['Timestamp', 'First Name', 'Last Name', 'Email', 'Phone', 'Country', 'Situation', 'Why They Deserve To Win', 'Source',
-     'Referral Code', 'Referred By (code)', 'Referred By (name)', 'Referred By (email)', 'WhatsApp (winners only)'],
+     'Referral Code', 'Referred By (code)', 'Referred By (name)', 'Referred By (email)', 'WhatsApp (winners only)', 'Flags'],
     [p.timestamp, p.firstName, p.lastName, p.email, p.phone, p.phoneCountry, p.situation, p.why, p.source,
-     p.referralCode, p.referredBy, referrer ? referrer.name : (p.referredBy ? 'Not found' : ''), referrer ? referrer.email : '', whatsAppLink_(p.phone, p.firstName)]
+     p.referralCode, p.referredBy, referrer ? referrer.name : (p.referredBy ? 'Not found' : ''), referrer ? referrer.email : '', whatsAppLink_(p.phone, p.firstName),
+     check.flags.join('; ')]
   );
 
   sendNotifyEmail_(
@@ -601,8 +611,9 @@ function handleGiveawayEntry_(p) {
       '',
       `Referral code: ${p.referralCode || ''}`,
       `Referred by: ${referrer ? referrer.name + ' (' + referrer.email + ')' : (p.referredBy || 'nobody')}`,
+      check.flags.length ? `Flags: ${check.flags.join('; ')}` : null,
       `Submitted: ${p.timestamp || ''}`
-    ].join('\n')
+    ].filter(v => v !== null).join('\n')
   );
 
   // Entrants agreed to emails on the form, so they join the Master Email List.
@@ -640,23 +651,40 @@ function handleCoachingSessionRegistration_(p) {
   return jsonResponse_({ ok: true });
 }
 
-// Finds the entrant whose referral code was used (Giveaway Entries tab). Returns {name, email} or null.
-function findGiveawayReferrer_(code) {
-  code = String(code || '').trim().toUpperCase();
-  if (!code) return null;
+// Looks through earlier entries (Giveaway Entries tab) for:
+//   - the referrer: the FIRST entrant who used the code in p.referredBy. Using the first one means a
+//     later entry that copies someone else's code can't take over their referrals.
+//   - things for Eric to double-check (nothing is rejected): the same email or phone entered before
+//     (one entry per person), a referral code copied from an earlier entry, or someone referring themselves.
+// Returns { referrer: {name, email} or null, flags: [text, ...] }.
+function giveawayChecks_(p) {
+  const out = { referrer: null, flags: [] };
   const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Giveaway Entries');
-  if (!sheet || sheet.getLastRow() < 2) return null;
+  if (!sheet || sheet.getLastRow() < 2) return out;
   const rows = sheet.getDataRange().getValues();
   const head = rows[0].map(String);
-  const col = head.indexOf('Referral Code');
-  if (col < 0) return null;
-  const first = head.indexOf('First Name'), last = head.indexOf('Last Name'), email = head.indexOf('Email');
-  for (let r = rows.length - 1; r >= 1; r--) {
-    if (String(rows[r][col]).trim().toUpperCase() === code) {
-      return { name: (rows[r][first] + ' ' + rows[r][last]).trim(), email: String(rows[r][email]) };
+  const c = name => head.indexOf(name);
+  const cCode = c('Referral Code'), cFirst = c('First Name'), cLast = c('Last Name'), cEmail = c('Email'), cPhone = c('Phone');
+  const norm = v => String(v == null ? '' : v).trim().toLowerCase();
+  const digits = v => String(v == null ? '' : v).replace(/\D/g, '');
+  const refCode = norm(p.referredBy), myCode = norm(p.referralCode), myEmail = norm(p.email), myPhone = digits(p.phone);
+  let refRow = null;
+  for (let r = 1; r < rows.length; r++) {
+    const row = rows[r], n = r + 1;   // n = the row number shown in the sheet
+    const code = cCode >= 0 ? norm(row[cCode]) : '';
+    if (refCode && !out.referrer && code === refCode) {
+      out.referrer = { name: (row[cFirst] + ' ' + row[cLast]).trim(), email: String(row[cEmail]) };
+      refRow = row;
     }
+    if (cEmail >= 0 && myEmail && norm(row[cEmail]) === myEmail) out.flags.push('Same email as row ' + n);
+    if (cPhone >= 0 && myPhone.length >= 6 && digits(row[cPhone]) === myPhone) out.flags.push('Same phone as row ' + n);
+    if (myCode && code === myCode) out.flags.push('Referral code copied from row ' + n);
   }
-  return null;
+  if (refRow && ((myEmail && norm(refRow[cEmail]) === myEmail) || (myPhone.length >= 6 && cPhone >= 0 && digits(refRow[cPhone]) === myPhone))) {
+    out.flags.push('Referred themselves');
+  }
+  if (out.flags.length > 6) out.flags = out.flags.slice(0, 6).concat(['and more']);
+  return out;
 }
 
 // ── Helpers ─────────────────────────────────────────────────────────────
