@@ -42,7 +42,9 @@
     /* Booking section: fades up when it opens */
     #claim-booking.opening { animation: bookIn 1s cubic-bezier(0.22, 1, 0.36, 1); }
     @keyframes bookIn { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
-    @media (prefers-reduced-motion: reduce) { #claim-booking.opening { animation: none; } }
+    /* After a claim: rises in like the success card's text, starting with the "successfully saved" line */
+    #claim-booking.rise { opacity: 0; animation: bookIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.35s forwards; }
+    @media (prefers-reduced-motion: reduce) { #claim-booking.opening, #claim-booking.rise { animation: none; opacity: 1; } }
     /* Calendly: tall enough to pick a time without scrolling inside it on a phone */
     /* Claim: spinner, progress bar and success tick */
     .claim-spinner { width: 52px; height: 52px; border-radius: 9999px; border: 5px solid #EAF1FF; border-top-color: #0A5CFF; animation: claimSpin 0.8s linear infinite; }
@@ -266,7 +268,7 @@
           <span class="claim-check flex items-center justify-center w-16 h-16 rounded-full bg-[#16A34A] text-white" aria-hidden="true">
             <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path class="claim-tick" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg>
           </span>
-          <p class="text-lg sm:text-xl font-extrabold text-gray-900 leading-tight [text-wrap:balance]">$500 USD credit successfully saved to your account</p>
+          <p class="text-lg sm:text-xl font-extrabold text-gray-900 leading-tight [text-wrap:balance]">$500 USD credit successfully loaded to your account</p>
           <a href="#book" id="claim-next" class="inline-flex items-center gap-1.5 text-base font-semibold text-brand underline underline-offset-4 hover:text-brand-dark">
             Now book your onboarding call
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12l7 7 7-7"/></svg>
@@ -333,8 +335,9 @@
 
     // ── Claim button: "processing" for a moment, then "credit saved", then the booking section opens ──
     const claimStatus = document.getElementById('claim-status');
-    // Timings: ~3.6s processing, then the success card eases in; the booking section opens once they've had time to read it
-    const PROCESSING_MS = 3600, FADE_MS = 400, SUCCESS_PAUSE_MS = 2300;
+    // Timings: ~3.6s processing, then the success card eases in. The page doesn't scroll by itself (they may still be
+    // watching the video): the booking section opens quietly below, and the "Now book" link glides down to it.
+    const PROCESSING_MS = 3600, FADE_MS = 400;
     let claimState = 'ready';   // ready -> processing -> done
     function showClaimSuccess(animate) {
       claimBtn.classList.add('hidden');
@@ -360,7 +363,9 @@
         document.getElementById('claim-processing').classList.add('leaving');
         setTimeout(() => {
           showClaimSuccess(true);
-          setTimeout(() => openBooking(), SUCCESS_PAUSE_MS);
+          openBooking({ quiet: true });
+          // the claim button they pressed is gone, so move keyboard focus to the next step (without scrolling)
+          document.getElementById('claim-next').focus({ preventScroll: true });
         }, FADE_MS);
       }, PROCESSING_MS);
     }
@@ -392,14 +397,15 @@
     }
 
     function openBooking(opts) {
-      const fromClick = !opts || !opts.onLoad;
+      const fromClick = !opts || (!opts.onLoad && !opts.quiet);
       const wasHidden = book.hidden;
       if (wasHidden) {
         book.hidden = false;
-        book.classList.add('opening');
+        book.classList.add(opts && opts.quiet ? 'rise' : 'opening');
         claimBtn.setAttribute('aria-expanded', 'true');
         startCalendly();
       }
+      if (opts && opts.quiet) return;   // opened below without moving the page
       // Glide down to the heading (unhurried ease in/out), then move keyboard / screen-reader focus to it
       requestAnimationFrame(() => {
         if (fromClick) glideTo(bookHeading, 1400);
