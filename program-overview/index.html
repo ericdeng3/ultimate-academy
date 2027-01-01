@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Copy of /program-application/ that explains how the program works, with no price and no application form.
+       The one CTA is to DM Eric on Instagram (@itsericdee) that you're in. -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 Growth Squad | Eric Deng Ultimate</title>
+  <meta name="description" content="Get the structure, feedback, and support you need to feel fully confident stepping on-field." />
+  <!-- Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-PK7BFTYPJZ"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-PK7BFTYPJZ');
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: '#E05C2A',
+            'brand-dark': '#C44E20',
+            'brand-light': '#FFF0EA',
+          },
+        },
+      },
+    }
+  </script>
+  <style>
+    /* Same motion and helpers as the workshop page (archive/workshops/level-up-by-christmas-workshop/index.html). */
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    .reveal-scale {
+      opacity: 0;
+      transform: scale(0.96) translateY(16px);
+      transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal-scale.visible { opacity: 1; transform: scale(1) translateY(0); }
+
+    /* Land on the next steps with room for the sticky intake bar above it */
+    #next-steps { scroll-margin-top: 88px; }
+
+    /* "hidden" must always win, even over display classes like inline-flex or .app-input's block */
+    [hidden] { display: none !important; }
+
+    /* Section headings: highlighted like a doc heading, wrapping cleanly over two lines */
+    .doc-h { background: #e6eefa; padding: 0 0.15rem; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+
+    /* Offer wrapper: same font as the rest of the page, upright */
+    .wrapper-italic { color: #1f2937; }
+  </style>
+</head>
+<body class="bg-[#e6eefa] text-gray-900 font-sans antialiased">
+  <!-- ─── TOP BAR: the intake close date (same look as the workshop page's bar). The dates on this page are typed by hand:
+       update this bar, the line under the spot count, the update note and the kickoff line together for each intake. -->
+  <div class="reveal sticky top-0 z-50 bg-[#232321]" style="transition-delay:0.02s">
+    <a href="#next-steps" id="intake-bar"
+       class="flex items-center justify-center py-4 px-4 text-center text-xs sm:text-sm font-bold uppercase tracking-widest leading-snug sm:leading-none text-white">
+      <span>This intake closing on <span class="whitespace-nowrap">Thursday, January 7th</span></span>
+    </a>
+  </div>
+
+
+  <!-- ─── THE DOCUMENT ─── one white sheet on the blue page:
+       title, byline, photo, update and letter all start on the same line, with equal left and right margins on desktop. -->
+  <main class="mx-3 my-3 md:mx-auto md:my-8 md:w-[calc(100%-3rem)] max-w-[64rem] overflow-hidden bg-white rounded shadow-md px-5 md:px-10 pt-8 md:pt-10">
+    <h1 class="reveal lg:mx-[72px] text-3xl md:text-[2.5rem] font-extrabold text-gray-900 leading-tight tracking-tight">2027 Growth Squad</h1>
+    <p class="reveal lg:mx-[72px] mt-2 text-base text-gray-600">Eric Deng &middot; Last updated Jan 2</p>
+
+    <!-- OFFER WRAPPER: Eric's note before the offer. Update the byline date whenever it's rewritten.
+         Keep every claim true (spots, workshops) - the same claims as the letter below. -->
+    <div class="text-lg md:text-[19px] leading-[1.6] text-gray-900">
+      <div class="reveal mt-6 lg:mx-[72px] flex items-start gap-4">
+        <img src="../program-application/avatar.jpg" alt="Eric Deng" width="56" height="56" class="w-14 h-14 rounded-full object-cover shadow-sm flex-shrink-0" />
+        <div>
+          <p class="font-bold">[Waitlist Now Open]</p>
+          <p class="mt-1">This intake closing on Thursday, January 7th.</p>
+        </div>
+      </div>
+
+      <div class="reveal mt-10 lg:mx-[72px] border-l-4 border-gray-600 pl-5 md:pl-7 space-y-6 wrapper-italic">
+        <p class="font-bold"><span class="doc-h">Our December intake is now closed.</span></p>
+        <p>But if you'd like to join the waitlist, you can <a href="#next-steps" class="text-blue-600 underline underline-offset-4 hover:text-blue-800">DM me</a> for our January intake.</p>
+        <p>Our January intake will close on Thursday, January 7th.</p>
+        <p class="font-bold">-Eric</p>
+      </div>
+    </div>
+
+    <!-- OFFER LETTER (highlighted headings, short spoken paragraphs) -->
+    <div class="pt-12 pb-12 md:pb-16 lg:px-[72px] text-lg md:text-[19px] leading-[1.6] text-gray-900">
+      <p class="reveal text-2xl font-bold italic leading-snug"><span class="doc-h">Make a bigger on-field impact in 2027 with an ultimate-specific plan that fits around a full-time life.</span></p>
+
+      <div class="reveal mt-6 space-y-6">
+        <p>Here's what we're doing...</p>
+        <p>The goal is simple: make a <mark class="bg-orange-100 text-gray-900 rounded px-0.5">bigger impact on the field</mark> through just a few focused sessions a week – without sacrificing life's priorities.</p>
+        <p>We've helped 300+ players play with more confidence through a program that fits their goals and schedule. We only take on players we know we can help.</p>
+        <p>This month, it could be your turn.</p>
+      </div>
+
+      <h2 class="reveal font-bold text-gray-900 mt-6 mb-6"><span class="doc-h">It's a small group, so I'm looking for the best fit here</span></h2>
+      <div class="reveal space-y-6">
+        <p>This is for you if you're a <mark class="bg-orange-100 text-gray-900 rounded px-0.5">busy adult balancing ultimate with full-time work</mark>, and you're ready for a plan you can actually stick to.</p>
+        <p>If you're looking for a quick fix or you're not ready to put in a bit of consistency each week, this <b>isn't</b> the right fit for you.</p>
+        <p>But if you're ready for a change and you want to get the right support with an ultimate-specific structure so that you can make a bigger impact in a way that actually <mark class="bg-orange-100 text-gray-900 rounded px-0.5">fits with your life</mark>, then chances are we can help.</p>
+      </div>
+
+      <h2 class="reveal font-bold text-gray-900 mt-6 mb-6"><span class="doc-h">The plan is simple</span></h2>
+      <div class="reveal space-y-6">
+        <p>You'll start with a <mark class="bg-orange-100 text-gray-900 rounded px-0.5">1:1 strategy call</mark> where we'll talk through your unique goals, and pinpoint the gaps that are holding you back the most.</p>
+        <p>From there, you'll get <mark class="bg-orange-100 text-gray-900 rounded px-0.5">custom activities or sessions</mark> built around your goals and life, covering both your athletic and skill development, so you're throwing with more confidence, cutting more explosively, and creating more block chances on defense.</p>
+        <p>In your first month, you'll get three <mark class="bg-orange-100 text-gray-900 rounded px-0.5">structured check-ins</mark>, so you're fully supported as you start building momentum with your plan.</p>
+        <p>And as you settle in, you'll get access to <mark class="bg-orange-100 text-gray-900 rounded px-0.5">on-demand feedback</mark> so that you solve new roadblocks as they come up, as well as <mark class="bg-orange-100 text-gray-900 rounded px-0.5">progressions</mark> to your sessions each month, so that you're <b>translating your progress into games</b>.</p>
+      </div>
+
+      <h2 class="reveal font-bold text-gray-900 mt-6 mb-6"><span class="doc-h">We make it easy to get started and see results quickly</span></h2>
+      <div class="reveal space-y-6">
+        <p>As soon as you join, you'll have a custom 4-week plan targeting the biggest roadblock in your game right now.</p>
+        <p>After that, we'll go month by month, so long as you're seeing results.</p>
+      </div>
+
+      <h2 class="reveal font-bold text-gray-900 mt-6 mb-6"><span class="doc-h">Designed to get you a quick win, then lasting results</span></h2>
+      <div class="reveal space-y-6">
+        <p>By the end of your first month, we'll both know if we want to keep working together or not, so there's a 30-day "love it or leave it" period.</p>
+        <p>If you attend all your check-ins in your first 30 days, and something's not right – or either of us isn't feeling it by the end of month 1 – then we'll refund your first month's fee, point you in the right direction and walk away as friends.</p>
+        <p>As long as we're both good, we'll keep progressing you through the program so you see lasting results on-field.</p>
+        <p>That way, there's no real risk in getting started.</p>
+      </div>
+
+      <h2 class="reveal font-bold text-gray-900 mt-6 mb-6"><span class="doc-h">Like I said, it's a small group and I'm looking for the right people</span></h2>
+      <div class="reveal space-y-6">
+        <div>
+          <p>So if you...</p>
+          <ol class="list-decimal pl-7 mt-1 space-y-1">
+            <li>Are a busy adult balancing ultimate with full-time work.</li>
+            <li>Want a plan that actually fits your week.</li>
+            <li>Can put in a bit of consistency each week.</li>
+            <li>Want ultimate-specific support to make a bigger impact on-field.</li>
+            <li>Are coachable and enjoyable to work with.</li>
+          </ol>
+        </div>
+        <!-- The top bar links to #next-steps. -->
+        <p id="next-steps">Our January intake closes on Thursday, January 7th, so if this sounds like you, and you'd like to work with me:</p>
+        <!-- The one CTA: opens an Instagram DM to @itsericdee -->
+        <p class="font-bold"><mark class="bg-orange-100 rounded px-0.5"><a id="dm-cta" href="https://ig.me/m/itsericdee" target="_blank" rel="noopener" class="text-blue-600 underline underline-offset-4 decoration-2 hover:text-blue-800">DM me on Instagram</a></mark> (@itsericdee) to let me know you're in.</p>
+        <p>That's all. Excited to talk soon.</p>
+        <p class="font-bold italic">-Eric</p>
+        <p class="pt-6"><b>PS.</b> As soon as you join, you'll get access to our <b><i>Essential Tactics Toolkit™</i></b>: 7 tactics to hit more options, get more separation and earn more blocks within 7 days.</p>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ─── FOOTER ─── -->
+  <footer class="pt-2 pb-8 px-6">
+    <div class="max-w-5xl mx-auto flex items-center justify-center">
+      <p class="text-xs text-gray-600">© 2026 Eric Deng Ultimate. All rights reserved. · <a href="/privacy/" class="underline underline-offset-2 hover:text-gray-600">Privacy Policy</a></p>
+    </div>
+  </footer>
+
+  <script>
+    // ── Scroll reveal ──
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal, .reveal-scale').forEach(el => observer.observe(el));
+
+    // ── DM CTA click (GA) ──
+    document.getElementById('dm-cta').addEventListener('click', () => {
+      gtag('event', 'program_overview_dm_click', { event_category: 'program_overview' });
+    });
+  </script>
+</body>
+</html>
