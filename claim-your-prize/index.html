@@ -39,37 +39,6 @@
     #book { scroll-margin-top: 20px; }
     #book:focus { outline: none; }
     #book:focus-visible { outline: 3px solid #0A5CFF; outline-offset: 6px; border-radius: 6px; }
-    /* Booking section: fades up when it opens */
-    #claim-booking.opening { animation: bookIn 1s cubic-bezier(0.22, 1, 0.36, 1); }
-    @keyframes bookIn { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
-    /* After a claim: rises in like the success card's text, starting with the "successfully saved" line */
-    #claim-booking.rise { opacity: 0; animation: bookIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.35s forwards; }
-    @media (prefers-reduced-motion: reduce) { #claim-booking.opening, #claim-booking.rise { animation: none; opacity: 1; } }
-    /* Calendly: tall enough to pick a time without scrolling inside it on a phone */
-    /* Claim: spinner, progress bar and success tick */
-    .claim-spinner { width: 52px; height: 52px; border-radius: 9999px; border: 5px solid #EAF1FF; border-top-color: #0A5CFF; animation: claimSpin 0.8s linear infinite; }
-    @keyframes claimSpin { to { transform: rotate(360deg); } }
-    .claim-bar { width: 0; }
-    /* Processing bar: quick start, slows in the middle, finishes just before the success card */
-    .claim-run .claim-bar { animation: claimBar 3.6s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
-    @keyframes claimBar { 0% { width: 3%; } 35% { width: 45%; } 75% { width: 82%; } 100% { width: 100%; } }
-    #claim-status { animation: claimIn 0.45s ease; transition: min-height 0.5s ease; }
-    @keyframes claimIn { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: none; } }
-    /* Processing fades out, then the success card eases in piece by piece: tick, message, then the link */
-    #claim-processing { transition: opacity 0.4s ease, transform 0.4s ease; }
-    #claim-processing.leaving { opacity: 0; transform: scale(0.96); }
-    .claim-in > * { opacity: 0; animation: claimRise 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-    .claim-in > :nth-child(2) { animation-delay: 0.35s; }
-    .claim-in > :nth-child(3) { animation-delay: 1.1s; }
-    @keyframes claimRise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-    .claim-in .claim-check { animation-name: claimPop; animation-duration: 0.8s; }
-    @keyframes claimPop { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
-    .claim-tick { stroke-dasharray: 24; stroke-dashoffset: 24; }
-    .claim-in .claim-tick { animation: claimTick 0.6s ease 0.45s forwards; }
-    @keyframes claimTick { to { stroke-dashoffset: 0; } }
-    @media (prefers-reduced-motion: reduce) {
-      .claim-spinner { animation-duration: 2s; } #claim-status, .claim-in > *, .claim-in .claim-check { animation: none; opacity: 1; } .claim-in .claim-tick, .claim-tick { animation: none; stroke-dashoffset: 0; } #claim-booking.opening { animation: none; }
-    }
     /* Calendly stacks its layout in this column, so give it enough height to never need its own scrollbar */
     #calendly-embed { height: 1100px; }
 
@@ -167,14 +136,14 @@
 </head>
 <body class="bg-white text-gray-900 font-sans antialiased">
 
-  <!-- ─── HERO ─── same type as the giveaway pages, then the video and the claim button -->
+  <!-- ─── HERO ─── same type as the giveaway pages, then the video (booking section follows) -->
   <section class="relative text-center bg-white pt-10 md:pt-14 pb-14 md:pb-16 px-5 sm:px-6">
     <div class="max-w-4xl mx-auto mb-7 md:mb-8">
       <h1 class="reveal text-[2.1rem] leading-[1.08] sm:text-[3.2rem] md:text-[3.9rem] font-extrabold tracking-[-0.035em] text-brand [text-wrap:balance]" style="transition-delay:0.08s">
         Congrats – You've Won 2nd Prize!
       </h1>
       <p class="reveal mt-3 md:mt-4 text-[1.25rem] sm:text-[1.6rem] md:text-[2rem] font-extrabold text-gray-900 leading-tight tracking-[-0.03em] [text-wrap:balance]" style="transition-delay:0.14s">
-        Watch this short video, then claim your prize below.
+        Watch this short video, then book your onboarding call below.
       </p>
     </div>
 
@@ -247,39 +216,10 @@
         </div>
       </div>
     </div>
-
-    <!-- Claim button: always clickable (no need to finish the video). Click -> "processing" -> "credit saved" -> booking opens below. -->
-    <div class="reveal mx-auto mt-8 md:mt-10" style="max-width: 40rem;">
-      <button type="button" id="claim-btn" aria-controls="claim-booking" aria-expanded="false"
-              class="w-full sm:w-auto sm:min-w-[380px] bg-brand text-white text-[1.05rem] min-[400px]:text-lg sm:text-xl font-extrabold px-4 sm:px-10 py-5 rounded-xl border-2 border-brand hover:bg-brand-dark hover:border-brand-dark focus:outline-none focus-visible:ring-4 focus-visible:ring-brand/40 transition-colors shadow-lg">
-        Click to Claim Your $500 Credit
-      </button>
-
-      <!-- Shown in place of the button once clicked. role=status so screen readers hear each step. -->
-      <div id="claim-status" class="hidden mx-auto w-full sm:max-w-[460px] rounded-2xl bg-white border border-gray-200 shadow-lg px-6 py-6 sm:px-8 sm:py-7" role="status" aria-live="polite">
-        <!-- Step 1: processing -->
-        <div id="claim-processing" class="flex flex-col items-center gap-4">
-          <span class="claim-spinner" aria-hidden="true"></span>
-          <p class="text-lg sm:text-xl font-extrabold text-gray-900 leading-tight">Claiming your $500 USD credit…</p>
-          <div class="w-full h-2 rounded-full bg-gray-100 overflow-hidden" aria-hidden="true"><div class="claim-bar h-full rounded-full bg-brand"></div></div>
-        </div>
-        <!-- Step 2: success -->
-        <div id="claim-success" class="hidden flex-col items-center gap-3">
-          <span class="claim-check flex items-center justify-center w-16 h-16 rounded-full bg-[#16A34A] text-white" aria-hidden="true">
-            <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path class="claim-tick" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg>
-          </span>
-          <p class="text-lg sm:text-xl font-extrabold text-gray-900 leading-tight [text-wrap:balance]">$500 USD credit successfully loaded to your account</p>
-          <a href="#book" id="claim-next" class="inline-flex items-center gap-1.5 text-base font-semibold text-brand underline underline-offset-4 hover:text-brand-dark">
-            Now book your onboarding call
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12l7 7 7-7"/></svg>
-          </a>
-        </div>
-      </div>
-    </div>
   </section>
 
-  <!-- ─── BOOKING ─── hidden until the claim button finishes "processing" (or the URL ends in #book); stays open after that -->
-  <section id="claim-booking" class="border-t border-gray-200 bg-[#F9FAFB] pt-12 md:pt-16 pb-14 md:pb-20 px-4 sm:px-6" hidden>
+  <!-- ─── BOOKING ─── -->
+  <section id="claim-booking" class="border-t border-gray-200 bg-[#F9FAFB] pt-12 md:pt-16 pb-14 md:pb-20 px-4 sm:px-6">
     <div class="max-w-3xl mx-auto">
       <div class="text-left px-1 sm:px-0 max-w-[680px] mx-auto">
         <h2 id="book" tabindex="-1" class="text-[1.7rem] sm:text-[1.875rem] md:text-[2.5rem] font-extrabold text-gray-900 leading-[1.18] tracking-[-0.03em] [text-wrap:balance]">Book Your Onboarding Call + Use Your $500 USD Credit</h2>
@@ -309,17 +249,15 @@
     </div>
   </footer>
 
-  <!-- Calendly widget script: loads in the background, so the calendar is ready by the time they click -->
+  <!-- Calendly widget script: loads in the background, so the calendar is ready by the time they scroll down -->
   <script src="https://assets.calendly.com/assets/external/widget.js" async></script>
   <script>
-    // ── Booking section ── reveal it, pause the video, scroll + move focus to the heading
+    // ── Booking section ── always open below the video; the Calendly calendar loads in the background
     const CALENDLY_URL = 'https://calendly.com/eric-deng-ultimate/winner-onboarding';
     const book = document.getElementById('claim-booking');
     const bookHeading = document.getElementById('book');   // the heading is #book, so links ending in #book land on it
-    const claimBtn = document.getElementById('claim-btn');
 
-    // Build the Calendly calendar as soon as its script is ready, even while the section is still hidden,
-    // so it appears straight away when they click.
+    // Build the Calendly calendar as soon as its script is ready
     let calendlyStarted = false;
     function startCalendly() {
       if (calendlyStarted) return;
@@ -333,101 +271,15 @@
     }
     window.addEventListener('load', startCalendly);
 
-    // ── Claim button: "processing" for a moment, then "credit saved", then the booking section opens ──
-    const claimStatus = document.getElementById('claim-status');
-    // Timings: ~3.6s processing, then the success card eases in. The page doesn't scroll by itself (they may still be
-    // watching the video): the booking section opens quietly below, and the "Now book" link glides down to it.
-    const PROCESSING_MS = 3600, FADE_MS = 400;
-    let claimState = 'ready';   // ready -> processing -> done
-    function showClaimSuccess(animate) {
-      claimBtn.classList.add('hidden');
-      claimStatus.classList.remove('hidden');
-      document.getElementById('claim-processing').classList.add('hidden');
-      const ok = document.getElementById('claim-success');
-      ok.classList.remove('hidden'); ok.classList.add('flex');
-      if (animate) ok.classList.add('claim-in');
-      claimState = 'done';
-    }
-    function claim() {
-      if (claimState === 'processing') return;
-      if (claimState === 'done') { openBooking(); return; }
-      claimState = 'processing';
-      startCalendly();   // make sure the calendar is ready by the time it opens
-      gtag('event', 'claim_prize_click', { event_category: 'giveaway_prize' });
-      claimBtn.classList.add('hidden');
-      claimStatus.classList.remove('hidden');
-      claimStatus.classList.add('claim-run');
-      setTimeout(() => {
-        // keep the card the same height while it swaps, so nothing below jumps
-        claimStatus.style.minHeight = claimStatus.offsetHeight + 'px';
-        document.getElementById('claim-processing').classList.add('leaving');
-        setTimeout(() => {
-          showClaimSuccess(true);
-          openBooking({ quiet: true });
-          // the claim button they pressed is gone, so move keyboard focus to the next step (without scrolling)
-          document.getElementById('claim-next').focus({ preventScroll: true });
-        }, FADE_MS);
-      }, PROCESSING_MS);
-    }
-    document.getElementById('claim-next').addEventListener('click', e => { e.preventDefault(); openBooking(); });
-
-    // Moderate-speed scroll: eases in, cruises, eases out. Stops if they scroll or tap themselves.
-    function glideTo(el, ms) {
-      const root = document.documentElement;
-      const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
-      const start = window.scrollY;
-      // Where the heading will sit (re-checked each frame, since the section is still sliding up as we scroll)
-      const target = () => Math.min(el.getBoundingClientRect().top + window.scrollY - margin, root.scrollHeight - window.innerHeight);
-      const end = target();
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches || Math.abs(end - start) < 4) { window.scrollTo(0, end); return; }
-      const prev = root.style.scrollBehavior; root.style.scrollBehavior = 'auto';   // the page's CSS smooth scroll would fight this
-      const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-      let stopped = false;
-      const stop = () => { stopped = true; };
-      ['wheel', 'touchstart', 'keydown'].forEach(n => window.addEventListener(n, stop, { once: true, passive: true }));
-      const t0 = performance.now();
-      const step = now => {
-        if (stopped) { root.style.scrollBehavior = prev; return; }
-        const t = Math.min(1, (now - t0) / ms);
-        window.scrollTo(0, start + (target() - start) * ease(t));
-        if (t < 1) requestAnimationFrame(step);
-        else { root.style.scrollBehavior = prev; ['wheel', 'touchstart', 'keydown'].forEach(n => window.removeEventListener(n, stop)); }
-      };
-      requestAnimationFrame(step);
-    }
-
-    function openBooking(opts) {
-      const fromClick = !opts || (!opts.onLoad && !opts.quiet);
-      const wasHidden = book.hidden;
-      if (wasHidden) {
-        book.hidden = false;
-        book.classList.add(opts && opts.quiet ? 'rise' : 'opening');
-        claimBtn.setAttribute('aria-expanded', 'true');
-        startCalendly();
-      }
-      if (opts && opts.quiet) return;   // opened below without moving the page
-      // Glide down to the heading (unhurried ease in/out), then move keyboard / screen-reader focus to it
-      requestAnimationFrame(() => {
-        if (fromClick) glideTo(bookHeading, 1400);
-        else bookHeading.scrollIntoView({ behavior: 'auto', block: 'start' });
-        bookHeading.focus({ preventScroll: true });
-      });
-      if (location.hash !== '#book') history.replaceState(null, '', '#book');
-    }
-    claimBtn.addEventListener('click', claim);
-
-    // Link ending in #book: open the booking section straight away, then line the heading up again once
-    // the page has finished loading (fonts, styles and the video box can shift things while it loads)
+    // Link ending in #book: line the heading up again once the page has finished loading
+    // (fonts, styles and the video box can shift things while it loads)
     if (location.hash === '#book') {
-      showClaimSuccess();   // coming back to the page: the credit is already claimed, skip the animation
-      openBooking({ onLoad: true });
       window.addEventListener('load', () => setTimeout(() => {
         if (window.scrollY > book.offsetTop + 400) return;   // they've already scrolled down into the calendar
         bookHeading.scrollIntoView({ block: 'start' });
         bookHeading.focus({ preventScroll: true });
       }, 150));
     }
-    window.addEventListener('hashchange', () => { if (location.hash === '#book' && claimState !== 'processing') { showClaimSuccess(); openBooking({ onLoad: true }); } });
 
     // Completed booking (Calendly tells the page when someone schedules)
     window.addEventListener('message', e => {
