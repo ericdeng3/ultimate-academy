@@ -12,7 +12,13 @@
       '/level-up-by-christmas-workshop': '/',   // archived 29 Nov 2026 → archive/workshops/
       '/lock-in-for-2027-workshop': '/',        // archived 29 Nov 2026 → archive/workshops/
       '/qualification': '/',                    // archived 29 Nov 2026 → archive/funnels/
-      '/skill-assessment-tool': '/'             // archived 29 Nov 2026 → archive/funnels/
+      '/skill-assessment-tool': '/',            // archived 29 Nov 2026 → archive/funnels/
+      '/level-up-by-xmas-planner': '/',         // archived 2 Jan 2027 → archive/workshops/
+      '/spot-confirmed': '/',                   // archived 2 Jan 2027 → archive/workshops/level-up-by-xmas-spot-confirmed/
+      '/free-coaching-session': '/',            // archived 2 Jan 2027 → archive/funnels/
+      '/free-coaching-session/confirmed': '/',
+      '/giveaway': '/',                         // archived 2 Jan 2027 → archive/giveaways/giveaway-2027/
+      '/giveaway/thank-you': '/'
     };
     var path = location.pathname.replace(/\/index\.html$/, '').replace(/\/+$/, '').toLowerCase();
     if (MOVED[path]) location.replace(MOVED[path] + location.search + location.hash);
